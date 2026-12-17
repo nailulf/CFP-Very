@@ -24,6 +24,8 @@ import { translations } from '@/lib/translations';
 const GALLERY_PHOTOS: (string | null)[] = [
   '/images/gallery/bi-workshop-2026-1.jpg',
   '/images/gallery/bi-workshop-2026-2.jpg',
+  '/images/gallery/indolab-training-2026-1.jpg',
+  '/images/gallery/indolab-training-2026-2.jpg',
 ];
 
 const GAP = 20;

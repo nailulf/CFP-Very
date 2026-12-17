@@ -528,6 +528,8 @@ export const translations = {
         items: [
           { company: 'Bank Indonesia', session: 'Workshop & Simulasi Perencanaan Keuangan' },
           { company: 'Bank Indonesia', session: 'Workshop & Simulasi Perencanaan Keuangan' },
+          { company: 'PT Indolab Utama', session: 'Dari Mengatur Gaji ke Resolusi Keuangan 2027' },
+          { company: 'PT Indolab Utama', session: 'Dari Mengatur Gaji ke Resolusi Keuangan 2027' },
         ],
       },
       testimonials: {
@@ -1094,6 +1096,8 @@ export const translations = {
         items: [
           { company: 'Bank Indonesia', session: 'Financial Planning Workshop & Simulation' },
           { company: 'Bank Indonesia', session: 'Financial Planning Workshop & Simulation' },
+          { company: 'PT Indolab Utama', session: 'From Managing Your Salary to Your 2027 Financial Resolutions' },
+          { company: 'PT Indolab Utama', session: 'From Managing Your Salary to Your 2027 Financial Resolutions' },
         ],
       },
       testimonials: {
