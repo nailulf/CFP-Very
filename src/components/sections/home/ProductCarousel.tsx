@@ -164,10 +164,10 @@ export const ProductCarousel: React.FC = () => {
                     {p.category} · {p.fileType}
                   </span>
                   <span className="text-[18px] font-extrabold leading-[1.3] tracking-[-0.35px] text-navy">
-                    {p.title}
+                    {t.items[p.id].title}
                   </span>
                   <p className="text-[14px] leading-[1.6] text-muted line-clamp-3">
-                    {p.description}
+                    {t.items[p.id].description}
                   </p>
 
                   <div className="mt-auto pt-4.5 flex flex-wrap items-center justify-between gap-3">

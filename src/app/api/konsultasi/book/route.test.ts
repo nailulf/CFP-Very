@@ -106,6 +106,18 @@ describe('booking-created email', () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 
+  it('refuses the booking when availability cannot be verified', async () => {
+    isSlotAvailable.mockRejectedValue(new Error('calendar down'));
+
+    const res = await post();
+
+    expect(res.status).toBe(503);
+    expect((await res.json()).code).toBe('availability_unverified');
+    expect(appendBooking).not.toHaveBeenCalled();
+    expect(createInvoice).not.toHaveBeenCalled();
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
   it('still succeeds when the mail send throws', async () => {
     sendMail.mockRejectedValue(new Error('smtp down'));
 

@@ -41,13 +41,16 @@ node scripts/check-calendar-config.mjs .env.production # production
 
 `404` = the OAuth token is for a different Google account than the calendar.
 `403` = that account has the calendar as a reader, not a writer. A free/busy
-failure is the quiet one: `getCalendarBusy()` fails open to `[]`, so booked
-slots stop being blocked and customers can double-book.
+failure stops bookings: the booking page still shows slots, but submitting one is
+refused with a 503 ("Jadwal belum bisa dicek") rather than risking a double-booking.
+Look for `Konsultasi booking refused` in the logs.
 
 > Production and local env are configured independently here but share one
-> `GOOGLE_SHEET_ID`. Running `next dev` against a real booking will send that
-> customer's confirmation email from your personal account and take the
-> column-Q send-once lock, permanently silencing production for that booking.
+> `GOOGLE_SHEET_ID`. So that `next dev` can't touch real customers, emails and
+> calendar invites are off outside production builds. To test them locally, set
+> `ALLOW_CUSTOMER_CONTACT=true` **and** point `GOOGLE_SHEET_ID` at a test sheet.
+> Everything else still writes to the shared sheet: bookings you create locally
+> appear in it, and `next build && next start` counts as production.
 
 ## Go-live checklist
 

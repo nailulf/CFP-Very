@@ -8,7 +8,7 @@ You are the **designer and frontend developer** for this project. Every UI chang
 
 ## Project Stack
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
 - **Design file**: `design website.pen` (Pencil MCP — encrypted, read via MCP tools only)
@@ -220,19 +220,25 @@ src/
       lib/
         calculations.ts
         types.ts
-    generate-invoice/
-      page.tsx                        # Invoice generator (/generate-invoice)
-      layout.tsx
-      InvoiceGenerator.tsx
-      [id]/page.tsx                   # Single invoice view
-      list/
-        page.tsx
-        InvoiceList.tsx
+    konsultasi/
+      page.tsx                        # Consultation landing (/konsultasi)
+      booking/                        # Booking wizard + payment status page
+    korporat/page.tsx                 # Corporate training (/korporat)
+    admin/                            # Login-protected back office (/admin)
       login/
-        page.tsx
-        LoginForm.tsx
+      bookings/
+      availability/
+      packages/
+      invoice/                        # Invoice generator (/admin/invoice)
+        page.tsx                      # /generate-invoice redirects here (next.config.ts)
+        layout.tsx
+        InvoiceGenerator.tsx
+        [id]/page.tsx                 # Single invoice view
+        list/
     keystatic/[[...params]]/page.tsx  # Keystatic CMS admin (/keystatic)
     api/
+      admin/                          # bookings, availability + package settings
+      konsultasi/                     # book, payment status + webhook, payment proof
       contact/route.ts
       health-check-lead/route.ts
       invoice/[id]/route.ts

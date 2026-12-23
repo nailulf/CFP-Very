@@ -41,7 +41,22 @@ export async function POST(request: Request) {
     }
 
     const config = await getAvailabilityConfig();
-    if (!(await isSlotAvailable(config, date, timeSlot, new Date()))) {
+    let available: boolean;
+    try {
+      available = await isSlotAvailable(config, date, timeSlot, new Date());
+    } catch (error) {
+      // Can't tell whether the slot is taken — refuse rather than double-book.
+      console.error('Konsultasi booking refused: availability check failed:', error);
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'availability_unverified',
+          message: 'Jadwal belum bisa dicek. Coba lagi beberapa saat lagi.',
+        },
+        { status: 503 },
+      );
+    }
+    if (!available) {
       return NextResponse.json(
         { success: false, message: 'Jadwal yang dipilih sudah tidak tersedia.' },
         { status: 400 },

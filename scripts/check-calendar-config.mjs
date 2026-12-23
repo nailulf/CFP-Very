@@ -218,8 +218,8 @@ if (!saRes.ok) {
     console.log(`  ${ok('OK')} ${env.GOOGLE_SERVICE_ACCOUNT_EMAIL} can read free/busy`);
   } else {
     console.log(`  ${bad(`FAIL (${err})`)} availability cannot see this calendar.`);
-    console.log('         getCalendarBusy() fails open to [], so booked slots stop being');
-    console.log(`         blocked — customers can double-book. Share the calendar with`);
+    console.log('         The booking API refuses every booking (503) while this is broken,');
+    console.log(`         rather than risk a double-booking. Share the calendar with`);
     console.log(`         ${env.GOOGLE_SERVICE_ACCOUNT_EMAIL} (read access is enough).`);
   }
 }

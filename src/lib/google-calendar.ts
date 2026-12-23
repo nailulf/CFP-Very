@@ -1,6 +1,7 @@
 import 'server-only';
 import { getGoogleAccessToken } from './google-auth';
 import { getOwnerAccessToken, isOwnerOAuthConfigured } from './google-oauth';
+import { canContactCustomers } from './customer-contact';
 import type { BusyInterval } from '@/app/konsultasi/booking/lib/availability';
 
 const FREEBUSY_URL = 'https://www.googleapis.com/calendar/v3/freeBusy';
@@ -13,9 +14,9 @@ const HOST_EMAIL = process.env.KONSULTASI_HOST_EMAIL || 'adityacleverina@gmail.c
 /**
  * Busy intervals on the booking calendar between two ISO timestamps.
  *
- * Fail-open: returns [] when GOOGLE_CALENDAR_ID is unset or the API errors, so a
- * calendar outage (or not-yet-configured calendar) never breaks booking — it
- * just means calendar conflicts aren't subtracted that request.
+ * Returns [] when GOOGLE_CALENDAR_ID is unset (feature off). Throws when the
+ * calendar is configured but can't be read, so callers can tell "nothing busy"
+ * from "don't know" — the submit-time check must never treat the latter as free.
  */
 export async function getCalendarBusy(
   timeMinISO: string,
@@ -24,25 +25,28 @@ export async function getCalendarBusy(
   const calendarId = process.env.GOOGLE_CALENDAR_ID;
   if (!calendarId) return [];
 
-  try {
-    const token = await getGoogleAccessToken();
-    const res = await fetch(FREEBUSY_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      cache: 'no-store',
-      body: JSON.stringify({ timeMin: timeMinISO, timeMax: timeMaxISO, items: [{ id: calendarId }] }),
-    });
-    if (!res.ok) {
-      throw new Error(`Calendar freeBusy failed (${res.status}): ${await res.text()}`);
-    }
-    const data = (await res.json()) as {
-      calendars?: Record<string, { busy?: BusyInterval[] }>;
-    };
-    return data.calendars?.[calendarId]?.busy ?? [];
-  } catch (error) {
-    console.error('getCalendarBusy error (failing open):', error);
-    return [];
+  const token = await getGoogleAccessToken();
+  const res = await fetch(FREEBUSY_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    body: JSON.stringify({ timeMin: timeMinISO, timeMax: timeMaxISO, items: [{ id: calendarId }] }),
+  });
+  if (!res.ok) {
+    throw new Error(`Calendar freeBusy failed (${res.status}): ${await res.text()}`);
   }
+  const data = (await res.json()) as {
+    calendars?: Record<string, { busy?: BusyInterval[]; errors?: { reason?: string }[] }>;
+  };
+  // A calendar that isn't shared with the service account comes back as HTTP 200
+  // with a per-calendar error and an empty `busy` — not as a failed request.
+  const calendar = data.calendars?.[calendarId];
+  if (!calendar || calendar.errors?.length) {
+    throw new Error(
+      `Calendar freeBusy cannot read GOOGLE_CALENDAR_ID (${calendar?.errors?.[0]?.reason ?? 'missing from response'})`,
+    );
+  }
+  return calendar.busy ?? [];
 }
 
 export type BookingEventInput = {
@@ -75,6 +79,10 @@ function addMinutes(time: string, minutes: number): string {
  * returns {} when OAuth isn't configured or the API errors, so booking never fails.
  */
 export async function createBookingEvent(input: BookingEventInput): Promise<BookingEventResult> {
+  if (!canContactCustomers()) {
+    console.warn('createBookingEvent skipped: customer contact is off outside production.');
+    return {};
+  }
   const calendarId = process.env.GOOGLE_CALENDAR_ID;
   if (!calendarId || !isOwnerOAuthConfigured()) {
     // Say so out loud: a paid booking silently getting no invite is the kind of
