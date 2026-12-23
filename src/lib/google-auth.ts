@@ -1,5 +1,6 @@
 import 'server-only';
 import crypto from 'crypto';
+import { normalizePrivateKey } from './google-private-key';
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
@@ -28,7 +29,7 @@ export async function getGoogleAccessToken(): Promise<string> {
   if (!email || !rawKey) {
     throw new Error('GOOGLE_SERVICE_ACCOUNT_EMAIL or GOOGLE_PRIVATE_KEY is not configured.');
   }
-  const privateKey = rawKey.replace(/\\n/g, '\n');
+  const privateKey = normalizePrivateKey(rawKey);
 
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));

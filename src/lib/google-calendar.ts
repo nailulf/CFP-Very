@@ -12,9 +12,20 @@ const CALENDAR_TZ = 'Asia/Jakarta';
 const HOST_EMAIL = process.env.KONSULTASI_HOST_EMAIL || 'adityacleverina@gmail.com';
 
 /**
- * Busy intervals on the booking calendar between two ISO timestamps.
+ * Calendars whose events block booking times: the booking calendar itself plus
+ * any in GOOGLE_EXTRA_CALENDAR_IDS (comma-separated, read-only — bookings are
+ * only ever written to GOOGLE_CALENDAR_ID).
+ */
+function busyCalendarIds(): string[] {
+  const extra = (process.env.GOOGLE_EXTRA_CALENDAR_IDS ?? '').split(',');
+  const ids = [process.env.GOOGLE_CALENDAR_ID ?? '', ...extra].map((id) => id.trim());
+  return [...new Set(ids.filter(Boolean))];
+}
+
+/**
+ * Busy intervals across all those calendars between two ISO timestamps.
  *
- * Returns [] when GOOGLE_CALENDAR_ID is unset (feature off). Throws when the
+ * Returns [] when no calendar is configured (feature off). Throws when any
  * calendar is configured but can't be read, so callers can tell "nothing busy"
  * from "don't know" — the submit-time check must never treat the latter as free.
  */
@@ -22,15 +33,43 @@ export async function getCalendarBusy(
   timeMinISO: string,
   timeMaxISO: string,
 ): Promise<BusyInterval[]> {
-  const calendarId = process.env.GOOGLE_CALENDAR_ID;
-  if (!calendarId) return [];
+  const calendarIds = busyCalendarIds();
+  if (calendarIds.length === 0) return [];
 
   const token = await getGoogleAccessToken();
+  const perChunk = await Promise.all(
+    splitTimeRange(timeMinISO, timeMaxISO).map(([min, max]) => queryBusy(token, calendarIds, min, max)),
+  );
+  return perChunk.flat();
+}
+
+// Google rejects long freeBusy ranges with 400 `timeRangeTooLong`, and the
+// booking window (horizonDays) is admin-editable, so always ask in short pieces.
+const MAX_RANGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+function splitTimeRange(minISO: string, maxISO: string): [string, string][] {
+  const end = Date.parse(maxISO);
+  const ranges: [string, string][] = [];
+  for (let start = Date.parse(minISO); start < end; start += MAX_RANGE_MS) {
+    ranges.push([
+      new Date(start).toISOString(),
+      new Date(Math.min(start + MAX_RANGE_MS, end)).toISOString(),
+    ]);
+  }
+  return ranges;
+}
+
+async function queryBusy(
+  token: string,
+  calendarIds: string[],
+  timeMin: string,
+  timeMax: string,
+): Promise<BusyInterval[]> {
   const res = await fetch(FREEBUSY_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     cache: 'no-store',
-    body: JSON.stringify({ timeMin: timeMinISO, timeMax: timeMaxISO, items: [{ id: calendarId }] }),
+    body: JSON.stringify({ timeMin, timeMax, items: calendarIds.map((id) => ({ id })) }),
   });
   if (!res.ok) {
     throw new Error(`Calendar freeBusy failed (${res.status}): ${await res.text()}`);
@@ -40,13 +79,15 @@ export async function getCalendarBusy(
   };
   // A calendar that isn't shared with the service account comes back as HTTP 200
   // with a per-calendar error and an empty `busy` — not as a failed request.
-  const calendar = data.calendars?.[calendarId];
-  if (!calendar || calendar.errors?.length) {
-    throw new Error(
-      `Calendar freeBusy cannot read GOOGLE_CALENDAR_ID (${calendar?.errors?.[0]?.reason ?? 'missing from response'})`,
-    );
-  }
-  return calendar.busy ?? [];
+  return calendarIds.flatMap((id) => {
+    const calendar = data.calendars?.[id];
+    if (!calendar || calendar.errors?.length) {
+      throw new Error(
+        `Calendar freeBusy cannot read calendar "${id}" (${calendar?.errors?.[0]?.reason ?? 'missing from response'})`,
+      );
+    }
+    return calendar.busy ?? [];
+  });
 }
 
 export type BookingEventInput = {

@@ -1,10 +1,11 @@
 'use client';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { useLang } from '@/lib/lang-context';
 import { translations } from '@/lib/translations';
+import { SchedulePicker } from './SchedulePicker';
 import { EMPTY_BOOKING, type BookingForm, type BookingStep } from './lib/types';
 import { formatIDR } from '@/lib/konsultasi-packages';
 import type { KonsultasiPackageId } from '@/lib/konsultasi-packages';
@@ -45,7 +46,6 @@ export default function BookingFlow({ enabled, dates, slotsByDate, payment, pric
     return () => clearTimeout(id);
   }, [bookingId]);
 
-  const slots = useMemo(() => (form.date ? slotsByDate[form.date] ?? [] : []), [form.date, slotsByDate]);
   const set = (patch: Partial<BookingForm>) => setForm((f) => ({ ...f, ...patch }));
   const touch = (k: 'name' | 'email' | 'phone') => setTouched((prev) => ({ ...prev, [k]: true }));
   const fmtDate = (iso: string) =>
@@ -215,27 +215,13 @@ export default function BookingFlow({ enabled, dates, slotsByDate, payment, pric
 
             {/* Date & time */}
             <div className="bg-white rounded-2xl border border-[#E0EBF5] p-6">
-              <label className={label} htmlFor="booking-date">{t.schedule.dateLabel}</label>
-              {dates.length === 0 ? <p className="text-[14px] text-[#666666]">{t.schedule.empty}</p> : (
-                <select id="booking-date" className={input} value={form.date} onChange={(e) => set({ date: e.target.value, timeSlot: '' })}>
-                  <option value="">—</option>
-                  {dates.map((d) => <option key={d} value={d}>{fmtDate(d)}</option>)}
-                </select>
-              )}
-              {form.date && (
-                <div className="mt-4">
-                  <label className={label}>{t.schedule.timeLabel}</label>
-                  {slots.length === 0 ? (
-                    <p className="text-[14px] text-[#666666]">{t.schedule.empty}</p>
-                  ) : (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                      {slots.map((s) => (
-                        <button key={s} type="button" onClick={() => set({ timeSlot: s })} className={`py-2 rounded-[10px] text-[14px] border ${form.timeSlot === s ? 'bg-[#205781] text-white border-[#205781]' : 'bg-[#F5F8FC] border-[#CBDCEA] text-[#1A1918]'}`}>{s}</button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+              <SchedulePicker
+                dates={dates}
+                slotsByDate={slotsByDate}
+                date={form.date}
+                timeSlot={form.timeSlot}
+                onChange={set}
+              />
             </div>
 
             {/* Timeline */}
