@@ -45,7 +45,7 @@ export const digitalProducts: DigitalProduct[] = [
   {
     id: 'dana-pensiun',
     title: 'Dana Pensiun',
-    description: 'Template lengkap buat orang tua yang ingin merencanakan biaya pensiun anak secara terstruktur. Dashboard otomatis menampilkan total estimasi vs pengeluaran aktual. Ada fitur School Comparison yang otomatis cek sekolah mana yang sesuai budget. Payment Tracker dengan status warna otomatis, plus simulasi menabung per bulan. Cocok untuk persiapan dana pensiun dari SD, SMP, SMA hingga Universitas.',
+    description: 'Mulai siapkan masa pensiun dari sekarang, berapapun usiamu! Masukkan usia sekarang, target pensiun, estimasi pengeluaran bulanan nanti, asumsi inflasi dan return investasi — template langsung hitung total dana yang dibutuhkan dan berapa yang harus ditabung tiap bulan. Bandingkan beberapa skenario untuk lihat bedanya mulai nabung di usia 25 vs 35. Ada simulasi future value dengan compound interest. Cocok untuk karyawan, freelancer, dan wirausaha muda.',
     category: 'Planner',
     fileType: 'Excel',
     downloadUrl: 'https://clicky.id/en/redirect/promo-page?product=69b3b8568629f04f6b09ac39',
