@@ -83,6 +83,34 @@ const CLIENTS = [
   },
 ];
 
+/**
+ * One set of logos. Wraps and centres by default; on desktop it becomes a
+ * single line, with trailing padding equal to the gap so two sets join
+ * without a visible seam.
+ */
+const LogoList: React.FC<{ duplicate?: boolean }> = ({ duplicate }) => (
+  <ul
+    aria-hidden={duplicate}
+    className={`${duplicate ? 'hidden lg:motion-safe:flex' : 'flex'} max-w-3xl flex-wrap items-center justify-center gap-x-12 gap-y-6 list-none m-0 p-0 lg:motion-safe:max-w-none lg:motion-safe:shrink-0 lg:motion-safe:flex-nowrap lg:motion-safe:pr-12`}
+  >
+    {CLIENTS.map((c) => (
+      <li key={c.name} className="shrink-0">
+        {/* Greyscale keeps the strip from competing with the hero; colour
+            returns on hover. Eager, because lazy loading would leave gaps as
+            logos slide in from outside the clipped area. */}
+        <Image
+          src={c.src}
+          alt={duplicate ? '' : c.name}
+          width={c.width}
+          height={c.height}
+          loading="eager"
+          className={`${c.className} object-contain grayscale opacity-70 transition duration-200 hover:grayscale-0 hover:opacity-100`}
+        />
+      </li>
+    ))}
+  </ul>
+);
+
 export const ClientStrip: React.FC = () => {
   const { lang } = useLang();
   const t = translations[lang].home.clients;
@@ -92,26 +120,17 @@ export const ClientStrip: React.FC = () => {
   return (
     <section className="bg-page-bg pt-16 pb-16 lg:pt-20 lg:pb-20" aria-label={t.label}>
       <div className="mx-auto w-full max-w-screen-xl px-5 sm:px-10 lg:px-20">
-        <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
-          <span className="w-full text-center font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-subtle whitespace-nowrap">
-            {t.label}
-          </span>
+        <p className="mb-6 text-center font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-subtle whitespace-nowrap">
+          {t.label}
+        </p>
 
-          <ul className="flex max-w-3xl flex-wrap items-center justify-center gap-x-12 gap-y-6 list-none m-0 p-0">
-            {CLIENTS.map((c) => (
-              <li key={c.name}>
-                {/* Greyscale keeps the strip from competing with the hero;
-                    colour returns on hover. */}
-                <Image
-                  src={c.src}
-                  alt={c.name}
-                  width={c.width}
-                  height={c.height}
-                  className={`${c.className} object-contain grayscale opacity-70 transition duration-200 hover:grayscale-0 hover:opacity-100`}
-                />
-              </li>
-            ))}
-          </ul>
+        {/* Desktop: slides endlessly, pausing on hover. Phones, tablets and
+            visitors who prefer reduced motion get the static wrapped logos. */}
+        <div className="lg:motion-safe:overflow-hidden lg:motion-safe:[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="flex justify-center lg:motion-safe:w-max lg:motion-safe:justify-start lg:motion-safe:animate-marquee lg:motion-safe:hover:[animation-play-state:paused]">
+            <LogoList />
+            <LogoList duplicate />
+          </div>
         </div>
       </div>
     </section>
