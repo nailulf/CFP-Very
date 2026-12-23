@@ -171,43 +171,36 @@ export default function BookingFlow({ enabled, dates, slotsByDate, payment, pric
             <div className="bg-white rounded-2xl border border-[#E0EBF5] p-6">
               <h2 className="font-extrabold text-[#1A1918] text-xl mb-1">{t.packages.label}</h2>
               <p className="text-[14px] text-[#666666] mb-5">{t.packages.subtitle}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Each card spans 5 shared rows (name, price, audience, duration, features)
+                  via subgrid, so every row lines up across cards whatever the copy length. */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-y-3">
                 {t.packages.items.map((p) => {
                   const selected = form.packageId === p.id;
                   const popular = p.id === 'family';
+                  const pr = pkgPrice(p.id);
                   return (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => set({ packageId: p.id })}
                       aria-pressed={selected}
-                      className={`relative text-left rounded-2xl border p-5 flex flex-col gap-3 transition ${selected ? 'border-[#205781] ring-2 ring-[#205781]/30 bg-[#F5F8FC]' : 'border-[#E0EBF5] bg-white hover:border-[#CBDCEA]'}`}
+                      className={`relative text-left rounded-2xl border p-5 grid content-start gap-y-3 sm:row-span-5 sm:grid-rows-subgrid transition ${selected ? 'border-[#205781] ring-2 ring-[#205781]/30 bg-[#F5F8FC]' : 'border-[#E0EBF5] bg-white hover:border-[#CBDCEA]'}`}
                     >
                       {popular && (
                         <span className="absolute -top-2 right-4 bg-[#f79d35] text-white text-[10px] font-bold uppercase tracking-[0.5px] px-2 py-0.5 rounded-full">{t.packages.popular}</span>
                       )}
-                      <div>
-                        <p className="font-extrabold text-[#1A1918] text-[16px] leading-tight">{p.name}</p>
-                        <p className="text-[20px] font-extrabold text-[#205781] mt-1">
-                          {(() => {
-                            const pr = pkgPrice(p.id);
-                            if (pr && pr.salePrice != null) {
-                              return (
-                                <>
-                                  <span className="text-[14px] font-semibold text-[#9C9B99] line-through mr-2">
-                                    {formatIDR(pr.price)}
-                                  </span>
-                                  {formatIDR(pr.salePrice)}
-                                </>
-                              );
-                            }
-                            return formatIDR(pkgAmount(p.id));
-                          })()}
-                        </p>
-                      </div>
+                      <p className="font-extrabold text-[#1A1918] text-[16px] leading-tight">{p.name}</p>
+                      <p className="self-end -mt-2 text-[20px] leading-tight font-extrabold text-[#205781]">
+                        {pr?.salePrice != null && (
+                          <span className="block text-[14px] font-semibold text-[#9C9B99] line-through">
+                            {formatIDR(pr.price)}
+                          </span>
+                        )}
+                        {formatIDR(pkgAmount(p.id))}
+                      </p>
                       <p className="text-[12px] text-[#666666] leading-snug">{p.audience}</p>
                       <p className="font-mono text-[11px] font-bold text-[#4F9DA6] uppercase tracking-[0.5px]">{p.duration}</p>
-                      <ul className="flex flex-col gap-1.5 mt-1">
+                      <ul className="flex flex-col gap-1.5 mt-1 self-start">
                         {p.features.map((f) => (
                           <li key={f} className="flex items-start gap-2 text-[12px] text-[#666666] leading-snug">
                             <Check className="w-3.5 h-3.5 text-[#4F9DA6] mt-0.5 shrink-0" />{f}
