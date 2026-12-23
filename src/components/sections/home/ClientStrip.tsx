@@ -84,14 +84,14 @@ const CLIENTS = [
 ];
 
 /**
- * One set of logos. Wraps and centres by default; on desktop it becomes a
- * single line, with trailing padding equal to the gap so two sets join
+ * One set of logos. Wraps and centres by default; from md up it becomes
+ * a single line, with trailing padding equal to the gap so two sets join
  * without a visible seam.
  */
 const LogoList: React.FC<{ duplicate?: boolean }> = ({ duplicate }) => (
   <ul
     aria-hidden={duplicate}
-    className={`${duplicate ? 'hidden lg:motion-safe:flex' : 'flex'} max-w-3xl flex-wrap items-center justify-center gap-x-12 gap-y-6 list-none m-0 p-0 lg:motion-safe:max-w-none lg:motion-safe:shrink-0 lg:motion-safe:flex-nowrap lg:motion-safe:pr-12`}
+    className={`${duplicate ? 'hidden md:motion-safe:flex' : 'flex'} max-w-3xl flex-wrap items-center justify-center gap-x-12 gap-y-6 list-none m-0 p-0 md:motion-safe:max-w-none md:motion-safe:shrink-0 md:motion-safe:flex-nowrap md:motion-safe:pr-12`}
   >
     {CLIENTS.map((c) => (
       <li key={c.name} className="shrink-0">
@@ -124,10 +124,11 @@ export const ClientStrip: React.FC = () => {
           {t.label}
         </p>
 
-        {/* Desktop: slides endlessly, pausing on hover. Phones, tablets and
-            visitors who prefer reduced motion get the static wrapped logos. */}
-        <div className="lg:motion-safe:overflow-hidden lg:motion-safe:[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-          <div className="flex justify-center lg:motion-safe:w-max lg:motion-safe:justify-start lg:motion-safe:animate-marquee lg:motion-safe:hover:[animation-play-state:paused]">
+        {/* From md up (which includes a phone's 980px "desktop site" view):
+            slides endlessly, pausing on hover. Phones and visitors who prefer
+            reduced motion get the static wrapped logos. */}
+        <div className="md:motion-safe:overflow-hidden md:motion-safe:[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="flex justify-center md:motion-safe:w-max md:motion-safe:justify-start md:motion-safe:animate-marquee md:motion-safe:hover:[animation-play-state:paused]">
             <LogoList />
             <LogoList duplicate />
           </div>
