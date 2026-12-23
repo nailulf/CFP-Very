@@ -44,6 +44,8 @@ function loadEnv(file) {
 
 const env = loadEnv(envFile);
 const calendarId = env.GOOGLE_CALENDAR_ID;
+const extraIds = (env.GOOGLE_EXTRA_CALENDAR_IDS || '').split(',').map((id) => id.trim()).filter(Boolean);
+const busyIds = [...new Set([calendarId, ...extraIds])];
 
 const ok = (s) => `\x1b[32m${s}\x1b[0m`;
 const bad = (s) => `\x1b[31m${s}\x1b[0m`;
@@ -209,15 +211,19 @@ if (!saRes.ok) {
     body: JSON.stringify({
       timeMin: new Date().toISOString(),
       timeMax: new Date(Date.now() + 86_400_000).toISOString(),
-      items: [{ id: calendarId }],
+      items: busyIds.map((id) => ({ id })),
     }),
   });
-  const err = (await fb.json().catch(() => ({})))?.calendars?.[calendarId]?.errors?.[0]?.reason;
-  if (!err) {
-    readOk = true;
-    console.log(`  ${ok('OK')} ${env.GOOGLE_SERVICE_ACCOUNT_EMAIL} can read free/busy`);
-  } else {
-    console.log(`  ${bad(`FAIL (${err})`)} availability cannot see this calendar.`);
+  const calendars = (await fb.json().catch(() => ({})))?.calendars ?? {};
+  readOk = true;
+  for (const id of busyIds) {
+    const err = calendars[id] ? calendars[id].errors?.[0]?.reason : `HTTP ${fb.status}, no answer`;
+    if (!err) {
+      console.log(`  ${ok('OK')} can read free/busy of "${id}"`);
+      continue;
+    }
+    readOk = false;
+    console.log(`  ${bad(`FAIL (${err})`)} availability cannot see "${id}".`);
     console.log('         The booking API refuses every booking (503) while this is broken,');
     console.log(`         rather than risk a double-booking. Share the calendar with`);
     console.log(`         ${env.GOOGLE_SERVICE_ACCOUNT_EMAIL} (read access is enough).`);
@@ -227,6 +233,6 @@ if (!saRes.ok) {
 // ------------------------------------------------------------------ verdict --
 console.log(
   `\n${writeOk && readOk ? ok('PASS') : bad('FAIL')} — invites ${writeOk ? 'will' : 'will NOT'} be created; ` +
-    `availability ${readOk ? 'sees' : 'is BLIND to'} this calendar.\n`,
+    `availability ${readOk ? 'sees' : 'is BLIND to'} the calendar(s).\n`,
 );
 process.exit(writeOk && readOk ? 0 : 1);

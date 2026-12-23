@@ -45,6 +45,14 @@ failure stops bookings: the booking page still shows slots, but submitting one i
 refused with a 503 ("Jadwal belum bisa dicek") rather than risking a double-booking.
 Look for `Konsultasi booking refused` in the logs.
 
+### Blocking times from more calendars
+
+`GOOGLE_EXTRA_CALENDAR_IDS` (optional, comma-separated) lists further calendars whose
+"Busy" events hide booking times. They are only read; bookings still go to
+`GOOGLE_CALENDAR_ID`. Share each one with `GOOGLE_SERVICE_ACCOUNT_EMAIL` as "See only
+free/busy (hide details)" **before** adding it: one unreadable calendar refuses every
+booking. Try it on the Preview environment first, and redeploy after changing it.
+
 > Production and local env are configured independently here but share one
 > `GOOGLE_SHEET_ID`. So that `next dev` can't touch real customers, emails and
 > calendar invites are off outside production builds. To test them locally, set

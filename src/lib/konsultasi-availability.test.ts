@@ -47,6 +47,27 @@ describe('isSlotAvailable', () => {
     await expect(check()).rejects.toThrow('notFound');
   });
 
+  it('also blocks times that are busy in an extra calendar', async () => {
+    vi.stubEnv('GOOGLE_EXTRA_CALENDAR_IDS', ' me@example.com , ');
+    calendarReplies({
+      calendars: {
+        [CAL]: { busy: [] },
+        'me@example.com': { busy: [{ start: `${DATE}T10:00:00+07:00`, end: `${DATE}T11:00:00+07:00` }] },
+      },
+    });
+    expect(await check()).toBe(false);
+    const body = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(body.items).toEqual([{ id: CAL }, { id: 'me@example.com' }]);
+  });
+
+  it('throws when an extra calendar is not shared', async () => {
+    vi.stubEnv('GOOGLE_EXTRA_CALENDAR_IDS', 'me@example.com');
+    calendarReplies({
+      calendars: { [CAL]: { busy: [] }, 'me@example.com': { errors: [{ reason: 'notFound' }] } },
+    });
+    await expect(check()).rejects.toThrow('me@example.com');
+  });
+
   it('throws when the Order sheet cannot be read', async () => {
     getBookedSlots.mockRejectedValue(new Error('sheets down'));
     await expect(check()).rejects.toThrow('sheets down');
