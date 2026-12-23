@@ -64,3 +64,20 @@ it('getFreeSlotsByDate still renders slots during a calendar outage', async () =
   const slots = await getFreeSlotsByDate(BOOKING_AVAILABILITY, [DATE]);
   expect(slots[DATE]).toContain('10:00');
 });
+
+it('getFreeSlotsByDate hides busy times across a year-long window', async () => {
+  // Mimic Google: refuse long ranges, otherwise return events inside the range.
+  const event = { start: '2027-05-07T10:30:00+07:00', end: '2027-05-07T11:30:00+07:00' };
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+    const { timeMin, timeMax } = JSON.parse(String(init.body));
+    const [min, max] = [Date.parse(timeMin), Date.parse(timeMax)];
+    if (max - min > 60 * 86_400_000) return new Response('timeRangeTooLong', { status: 400 });
+    const busy = Date.parse(event.start) < max && Date.parse(event.end) > min ? [event] : [];
+    return new Response(JSON.stringify({ calendars: { [CAL]: { busy } } }));
+  }));
+
+  const slots = await getFreeSlotsByDate(BOOKING_AVAILABILITY, [DATE, '2027-05-07', '2027-06-11']);
+
+  expect(slots['2027-05-07']).toEqual(['09:00', '12:00', '13:00', '14:00']);
+  expect(slots['2027-06-11']).toContain('10:00');
+});

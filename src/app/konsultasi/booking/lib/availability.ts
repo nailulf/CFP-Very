@@ -38,6 +38,27 @@ export function getSlotsForDate(config: BookingAvailability, _date: string): str
   return slots;
 }
 
+/**
+ * Calendar cells for a 'YYYY-MM' month, weeks starting Monday: ISO dates, with
+ * leading nulls for the blanks before the 1st. UTC maths, so the visitor's own
+ * timezone can't shift a day.
+ */
+export function monthCells(month: string): (string | null)[] {
+  const [y, m] = month.split('-').map(Number);
+  const blanks = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return [
+    ...Array<null>(blanks).fill(null),
+    ...Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`),
+  ];
+}
+
+/** Shift a 'YYYY-MM' month by whole months. */
+export function addMonths(month: string, delta: number): string {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1 + delta, 1)).toISOString().slice(0, 7);
+}
+
 /** Server-side guard: is this exact date+slot currently offered? */
 export function isValidSlot(
   config: BookingAvailability,

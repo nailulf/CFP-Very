@@ -7,6 +7,8 @@ import {
   slotIntervalUTC,
   parseBookingDateCell,
   filterFreeSlots,
+  monthCells,
+  addMonths,
   type BusyInterval,
 } from './availability';
 import type { BookingAvailability } from '@/lib/booking-availability';
@@ -71,6 +73,20 @@ describe('getSlotsForDate', () => {
     expect(slots[0]).toBe('09:00');
     expect(slots[slots.length - 1]).toBe('19:00');
     expect(slots).toHaveLength(11);
+  });
+});
+
+describe('month calendar', () => {
+  it('starts weeks on Monday', () => {
+    const cells = monthCells('2027-01'); // 1 Jan 2027 is a Friday
+    expect(cells.slice(0, 5)).toEqual([null, null, null, null, '2027-01-01']);
+    expect(cells[cells.length - 1]).toBe('2027-01-31');
+  });
+
+  it('handles leap years and year boundaries', () => {
+    expect(monthCells('2028-02').at(-1)).toBe('2028-02-29');
+    expect(addMonths('2026-12', 1)).toBe('2027-01');
+    expect(addMonths('2027-01', -1)).toBe('2026-12');
   });
 });
 

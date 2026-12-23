@@ -26,11 +26,39 @@ export async function getCalendarBusy(
   if (!calendarId) return [];
 
   const token = await getGoogleAccessToken();
+  const perChunk = await Promise.all(
+    splitTimeRange(timeMinISO, timeMaxISO).map(([min, max]) => queryBusy(token, calendarId, min, max)),
+  );
+  return perChunk.flat();
+}
+
+// Google rejects long freeBusy ranges with 400 `timeRangeTooLong`, and the
+// booking window (horizonDays) is admin-editable, so always ask in short pieces.
+const MAX_RANGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+function splitTimeRange(minISO: string, maxISO: string): [string, string][] {
+  const end = Date.parse(maxISO);
+  const ranges: [string, string][] = [];
+  for (let start = Date.parse(minISO); start < end; start += MAX_RANGE_MS) {
+    ranges.push([
+      new Date(start).toISOString(),
+      new Date(Math.min(start + MAX_RANGE_MS, end)).toISOString(),
+    ]);
+  }
+  return ranges;
+}
+
+async function queryBusy(
+  token: string,
+  calendarId: string,
+  timeMin: string,
+  timeMax: string,
+): Promise<BusyInterval[]> {
   const res = await fetch(FREEBUSY_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     cache: 'no-store',
-    body: JSON.stringify({ timeMin: timeMinISO, timeMax: timeMaxISO, items: [{ id: calendarId }] }),
+    body: JSON.stringify({ timeMin, timeMax, items: [{ id: calendarId }] }),
   });
   if (!res.ok) {
     throw new Error(`Calendar freeBusy failed (${res.status}): ${await res.text()}`);
