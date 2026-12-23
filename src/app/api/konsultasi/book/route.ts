@@ -58,7 +58,11 @@ export async function POST(request: Request) {
     }
     if (!available) {
       return NextResponse.json(
-        { success: false, message: 'Jadwal yang dipilih sudah tidak tersedia.' },
+        {
+          success: false,
+          code: 'slot_unavailable',
+          message: 'Jadwal yang dipilih sudah tidak tersedia.',
+        },
         { status: 400 },
       );
     }

@@ -102,7 +102,9 @@ describe('booking-created email', () => {
   it('never emails a booking that was rejected for an unavailable slot', async () => {
     isSlotAvailable.mockResolvedValue(false);
 
-    expect((await post()).status).toBe(400);
+    const res = await post();
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe('slot_unavailable');
     expect(sendMail).not.toHaveBeenCalled();
   });
 

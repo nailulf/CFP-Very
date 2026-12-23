@@ -209,6 +209,20 @@ describe('reconcileBookingStatus', () => {
     expect(r?.paymentUrl).toBeNull();
   });
 
+  it('keeps the saved payment link when Mayar is down, so the customer can still pay', async () => {
+    getBookingById.mockResolvedValue(booking({ paymentLink: 'https://x.myr.id/invoices/abc' }));
+    getInvoice.mockRejectedValue(new Error('mayar down'));
+    const r = await reconcileBookingStatus('KB-1', ORIGIN);
+    expect(r?.paymentUrl).toBe('https://x.myr.id/invoices/abc');
+  });
+
+  it('reports when the payment window closes', async () => {
+    getBookingById.mockResolvedValue(booking());
+    getInvoice.mockResolvedValue({ id: 'inv-1', status: 'unpaid' });
+    const r = await reconcileBookingStatus('KB-1', ORIGIN);
+    expect(r?.deadline).toBe(new Date(Date.parse(FRESH) + 3_600_000).toISOString());
+  });
+
   it('stays pending (no crash) when Mayar is down', async () => {
     getBookingById.mockResolvedValue(booking());
     getInvoice.mockRejectedValue(new Error('ECONNREFUSED'));

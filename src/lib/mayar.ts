@@ -1,4 +1,5 @@
 import 'server-only';
+import { RETURNED_PARAM } from './konsultasi-payment-window';
 
 // Thin client for the Mayar Headless API v2 (https://docs.mayar.id/api-reference-v2/introduction).
 // Sandbox base URL: https://api.mayar.club/hl/v2 — select via MAYAR_BASE_URL.
@@ -36,6 +37,12 @@ export function isMayarConfigured(): boolean {
   return Boolean(process.env.MAYAR_API_KEY);
 }
 
+class MayarError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 async function mayarFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const key = process.env.MAYAR_API_KEY;
   if (!key) throw new Error('MAYAR_API_KEY not configured');
@@ -51,7 +58,10 @@ async function mayarFetch<T>(path: string, init?: RequestInit): Promise<T> {
   });
   const body = (await res.json().catch(() => null)) as MayarEnvelope<T> | null;
   if (!res.ok || !body) {
-    throw new Error(`Mayar ${path} failed (${res.status}): ${body?.messages ?? 'no response body'}`);
+    throw new MayarError(
+      `Mayar ${path} failed (${res.status}): ${body?.messages ?? 'no response body'}`,
+      res.status,
+    );
   }
   return body.data;
 }
@@ -66,23 +76,33 @@ export type CreateInvoiceInput = {
   /** IDR. */
   amount: number;
   expiredAt: Date;
-  /** Public status-page URL — included on the invoice so the customer can find their way back. */
+  /** Public status-page URL — where Mayar returns the customer, and printed on the invoice. */
   statusUrl: string;
 };
 
 export async function createInvoice(input: CreateInvoiceInput): Promise<MayarInvoice> {
-  return mayarFetch<MayarInvoice>('/invoices/create', {
-    method: 'POST',
-    body: JSON.stringify({
-      name: input.name,
-      email: input.email,
-      mobile: input.mobile || '-',
-      items: [{ quantity: 1, rate: input.amount, description: input.serviceLabel }],
-      description: `${input.bookingId} — ${input.serviceLabel}\nCek status booking: ${input.statusUrl}`,
-      expiredAt: input.expiredAt.toISOString(),
-      extraData: { bookingId: input.bookingId },
-    }),
-  });
+  const payload = {
+    name: input.name,
+    email: input.email,
+    mobile: input.mobile || '-',
+    items: [{ quantity: 1, rate: input.amount, description: input.serviceLabel }],
+    description: `${input.bookingId} — ${input.serviceLabel}\nCek status booking: ${input.statusUrl}`,
+    expiredAt: input.expiredAt.toISOString(),
+    extraData: { bookingId: input.bookingId },
+  };
+  const create = (body: object) =>
+    mayarFetch<MayarInvoice>('/invoices/create', { method: 'POST', body: JSON.stringify(body) });
+
+  try {
+    return await create({ ...payload, redirectUrl: `${input.statusUrl}?${RETURNED_PARAM}=1` });
+  } catch (error) {
+    // Mayar answers 400 where it can't store a redirectUrl. Being payable matters
+    // more than the automatic return, so try once more without it. A 400 created
+    // nothing, so this can't leave a duplicate invoice.
+    if (!(error instanceof MayarError) || error.status !== 400) throw error;
+    console.error('Mayar refused the invoice; retrying without redirectUrl:', error);
+    return create(payload);
+  }
 }
 
 export async function getInvoice(id: string): Promise<MayarInvoice> {

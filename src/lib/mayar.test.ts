@@ -65,6 +65,32 @@ describe('createInvoice', () => {
     expect(body.description).toContain('https://site.com/konsultasi/booking/status/KB-TEST1');
   });
 
+  const INPUT = {
+    bookingId: 'KB-TEST1', name: 'A', email: 'a@x.com', mobile: '0',
+    serviceLabel: 'S', amount: 1, expiredAt: new Date(), statusUrl: 'https://s/KB-TEST1',
+  };
+  const sentBody = (call: number) => JSON.parse(fetchMock.mock.calls[call][1].body);
+
+  it('asks Mayar to send the customer back to the status page', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { data: { id: 'inv-1' } }));
+    await createInvoice(INPUT);
+    expect(sentBody(0).redirectUrl).toBe('https://s/KB-TEST1?kembali=1');
+  });
+
+  it('still creates the invoice, without the redirect, when Mayar answers 400', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(400, { messages: 'redirectUrl is not supported' }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: { id: 'inv-2' } }));
+    expect((await createInvoice(INPUT)).id).toBe('inv-2');
+    expect(sentBody(1)).not.toHaveProperty('redirectUrl');
+  });
+
+  it('does not retry on a server error (the invoice may already exist)', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(500, { messages: 'boom' }));
+    await expect(createInvoice(INPUT)).rejects.toThrow(/boom/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('throws with Mayar messages on non-2xx', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(400, { statusCode: 400, messages: 'validation failed', data: null }),

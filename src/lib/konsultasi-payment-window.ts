@@ -1,3 +1,6 @@
+/** Query key on the status page when Mayar has just sent the customer back. */
+export const RETURNED_PARAM = 'kembali';
+
 /** How long an unpaid booking holds its slot (and its Mayar invoice stays payable). */
 export const PAYMENT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 

@@ -1,4 +1,5 @@
-export type BookingStep = 'schedule' | 'details' | 'confirm';
+// 'retime' replaces 'confirm' when the chosen time was taken while the customer was booking.
+export type BookingStep = 'schedule' | 'details' | 'confirm' | 'retime';
 
 export type BookingForm = {
   packageId: string; // '' | 'starter' | 'family' | 'comprehensive'

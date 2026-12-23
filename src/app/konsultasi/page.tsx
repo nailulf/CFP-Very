@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { KonsultasiHero } from '@/components/sections/konsultasi/KonsultasiHero';
 import { BagaimanaKamiMembantu } from '@/components/sections/konsultasi/BagaimanaKamiMembantu';
 import { LayananKonsultasi } from '@/components/sections/konsultasi/LayananKonsultasi';
+import { AlurKonsultasi } from '@/components/sections/konsultasi/AlurKonsultasi';
 import { KonsultasiFAQ } from '@/components/sections/konsultasi/KonsultasiFAQ';
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function KonsultasiPage() {
       <KonsultasiHero />
       <BagaimanaKamiMembantu />
       <LayananKonsultasi />
+      <AlurKonsultasi />
       <KonsultasiFAQ />
     </main>
   );

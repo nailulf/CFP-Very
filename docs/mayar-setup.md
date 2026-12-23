@@ -21,6 +21,14 @@
 
 > Note: the webhook token rides in the URL, so it appears in Mayar's logs and any proxy access logs. Rotating `MAYAR_WEBHOOK_TOKEN` (env + re-registering the webhook URL) is the revocation mechanism.
 
+## Returning from payment
+
+Customers pay in the same tab. Each invoice carries a `redirectUrl` pointing at the
+booking's status page (`?kembali=1`), which checks the payment and moves on by itself.
+If Mayar refuses the field with a 400, the invoice is created again without it:
+payment still works, but the customer has to come back by the browser's Back button or
+the email link. Look for `retrying without redirectUrl` in the logs.
+
 ## Calendar invites (separate from Mayar)
 
 The Meet invite is created after payment, and needs **two** Google identities to
