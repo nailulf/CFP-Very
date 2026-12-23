@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/blog': ['./content/**/*'],
     '/blog/[slug]': ['./content/**/*'],
+    // Fonts and logo read from disk when rendering a quotation file.
+    '/api/admin/quotation/export': [
+      './src/assets/fonts/carlito/*.ttf',
+      './public/images/quotation-logo.png',
+    ],
   },
   async redirects() {
     return [
