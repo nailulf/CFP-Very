@@ -3,6 +3,8 @@
 import React, { useEffect, useRef } from 'react';
 import { X, Download, FileSpreadsheet, FileText, Tag } from 'lucide-react';
 import { digitalProducts, DigitalProduct } from '@/data/digitalProducts';
+import { useLang } from '@/lib/lang-context';
+import { translations } from '@/lib/translations';
 
 interface DigitalProductsModalProps {
   isOpen: boolean;
@@ -24,6 +26,8 @@ const CATEGORY_COLORS: Record<DigitalProduct['category'], string> = {
 };
 
 export const DigitalProductsModal: React.FC<DigitalProductsModalProps> = ({ isOpen, onClose }) => {
+  const { lang } = useLang();
+  const t = translations[lang].home.products;
   const overlayRef = useRef<HTMLDivElement>(null);
 
   // Close on ESC
@@ -66,7 +70,7 @@ export const DigitalProductsModal: React.FC<DigitalProductsModalProps> = ({ isOp
       }}
       aria-modal="true"
       role="dialog"
-      aria-label="Digital Products"
+      aria-label={t.modal.title}
     >
       <div
         className="relative w-full sm:max-w-3xl max-h-[92dvh] sm:max-h-[85dvh] flex flex-col bg-white sm:rounded-2xl overflow-hidden"
@@ -80,13 +84,13 @@ export const DigitalProductsModal: React.FC<DigitalProductsModalProps> = ({ isOp
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#E5E4E1] flex-shrink-0">
           <div>
-            <h2 className="text-lg font-bold text-[#1A1918] tracking-tight">Digital Products & Templates</h2>
-            <p className="text-xs text-[#9C9B99] mt-0.5">{digitalProducts.length} tools for your financial glow-up</p>
+            <h2 className="text-lg font-bold text-[#1A1918] tracking-tight">{t.modal.title}</h2>
+            <p className="text-xs text-[#9C9B99] mt-0.5">{digitalProducts.length} {t.modal.subtitle}</p>
           </div>
           <button
             onClick={onClose}
             className="w-8 h-8 flex items-center justify-center rounded-full bg-[#F0F0EE] text-[#6B6A68] hover:bg-[#E5E4E1] hover:text-[#1A1918] transition-colors flex-shrink-0"
-            aria-label="Close"
+            aria-label={t.modal.close}
           >
             <X size={16} />
           </button>
@@ -99,7 +103,7 @@ export const DigitalProductsModal: React.FC<DigitalProductsModalProps> = ({ isOp
           {freeProducts.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <span className="text-xs font-semibold uppercase tracking-widest text-[#2A9070]">Free Downloads</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-[#2A9070]">{t.modal.freeSection}</span>
                 <div className="flex-1 h-px bg-[#E5E4E1]" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -114,7 +118,7 @@ export const DigitalProductsModal: React.FC<DigitalProductsModalProps> = ({ isOp
           {paidProducts.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <span className="text-xs font-semibold uppercase tracking-widest text-[#205781]">Premium Tools</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-[#205781]">{t.modal.paidSection}</span>
                 <div className="flex-1 h-px bg-[#E5E4E1]" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -132,10 +136,13 @@ export const DigitalProductsModal: React.FC<DigitalProductsModalProps> = ({ isOp
 };
 
 const ProductCard: React.FC<{ product: DigitalProduct }> = ({ product }) => {
+  const { lang } = useLang();
+  const t = translations[lang].home.products;
+  const { title, description } = t.items[product.id];
   const [expanded, setExpanded] = React.useState(false);
-  const words = product.description.trim().split(/\s+/);
+  const words = description.trim().split(/\s+/);
   const isLong = words.length > 20;
-  const displayText = isLong && !expanded ? words.slice(0, 20).join(' ') + '…' : product.description;
+  const displayText = isLong && !expanded ? words.slice(0, 20).join(' ') + '…' : description;
 
   return (
   <div className="group flex flex-col gap-3 p-4 rounded-xl bg-white border border-[#E5E4E1] hover:border-[#C8C7C4] hover:shadow-sm transition-all">
@@ -151,7 +158,7 @@ const ProductCard: React.FC<{ product: DigitalProduct }> = ({ product }) => {
         </span>
       </div>
       {product.isFree ? (
-        <span className="text-[11px] font-bold text-[#2A9070] bg-[#8AD6C1]/20 px-2 py-0.5 rounded-full flex-shrink-0">FREE</span>
+        <span className="text-[11px] font-bold text-[#2A9070] bg-[#8AD6C1]/20 px-2 py-0.5 rounded-full flex-shrink-0">{t.free.toUpperCase()}</span>
       ) : (
         <div className="flex items-center gap-1.5 flex-shrink-0">
           {product.originalPrice && (
@@ -163,7 +170,7 @@ const ProductCard: React.FC<{ product: DigitalProduct }> = ({ product }) => {
     </div>
 
     <div>
-      <p className="font-semibold text-[#1A1918] text-sm leading-snug">{product.title}</p>
+      <p className="font-semibold text-[#1A1918] text-sm leading-snug">{title}</p>
       <p className="text-xs text-[#6B6A68] mt-1 leading-relaxed">
         {displayText}
         {isLong && (
@@ -171,7 +178,7 @@ const ProductCard: React.FC<{ product: DigitalProduct }> = ({ product }) => {
             onClick={() => setExpanded((v) => !v)}
             className="ml-1 text-[#205781] font-semibold hover:underline focus:outline-none"
           >
-            {expanded ? 'less' : 'more'}
+            {expanded ? t.modal.less : t.modal.more}
           </button>
         )}
       </p>
@@ -183,7 +190,7 @@ const ProductCard: React.FC<{ product: DigitalProduct }> = ({ product }) => {
       className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-[#205781] hover:text-[#1A1918] transition-colors"
     >
       <Download size={12} />
-      {product.isFree ? 'Download Free' : 'Get This Template'}
+      {product.isFree ? t.modal.downloadFree : t.modal.getTemplate}
     </a>
   </div>
   );

@@ -145,6 +145,43 @@ export const translations = {
         next: 'Produk berikutnya',
         regionLabel: 'Daftar produk digital',
         cta: 'Lihat semua financial tools',
+        modal: {
+          title: 'Produk Digital & Template',
+          subtitle: 'tools untuk bantu atur keuanganmu',
+          close: 'Tutup',
+          freeSection: 'Unduhan Gratis',
+          paidSection: 'Tools Premium',
+          more: 'selengkapnya',
+          less: 'lebih sedikit',
+          downloadFree: 'Unduh Gratis',
+          getTemplate: 'Dapatkan Template',
+        },
+        items: {
+          'template-budgeting': {
+            title: 'Template Budgeting',
+            description: 'Template budgeting lengkap untuk membantu kamu mengatur uang dengan lebih terstruktur tanpa terasa ribet. Dashboard otomatis merangkum income, pengeluaran, tabungan, dan sisa budget setiap bulan. Semua pos pengeluaran bisa didetailkan mulai dari kebutuhan rumah tangga, lifestyle, cicilan, sampai sinking fund. Ada Budget Tracker untuk membandingkan rencana vs aktual, Cash Flow Summary, dan indikator otomatis untuk melihat apakah pengeluaran masih on track. Cocok untuk kamu yang ingin mulai budgeting, membangun kebiasaan finansial yang lebih sehat, dan tahu ke mana uangmu pergi setiap bulan.',
+          },
+          'thr-budget-2026': {
+            title: 'Template Budget THR 2026',
+            description: 'Rencanakan alokasi THR kamu dengan perhitungan otomatis untuk tabungan dan pengeluaran.',
+          },
+          'simulasi-KPR': {
+            title: 'Simulasi KPR',
+            description: 'Mau beli rumah tapi bingung cicilan per bulannya berapa? Template ini bantu kamu simulasi KPR secara otomatis. Tinggal masukkan harga rumah, DP, tenor, dan suku bunga — langsung keluar hitungan cicilan bulanan, total bunga, dan total pembayaran. Bisa bandingkan sampai 3 skenario sekaligus! Lengkap dengan perbandingan properti, budget tracker biaya notaris & pajak, jadwal cicilan 12 bulan pertama, estimasi biaya pindahan, plus tips dan checklist dokumen KPR.',
+          },
+          'dana-pensiun': {
+            title: 'Dana Pensiun',
+            description: 'Mulai siapkan masa pensiun dari sekarang, berapapun usiamu! Masukkan usia sekarang, target pensiun, estimasi pengeluaran bulanan nanti, asumsi inflasi dan return investasi — template langsung hitung total dana yang dibutuhkan dan berapa yang harus ditabung tiap bulan. Bandingkan beberapa skenario untuk lihat bedanya mulai nabung di usia 25 vs 35. Ada simulasi future value dengan compound interest. Cocok untuk karyawan, freelancer, dan wirausaha muda.',
+          },
+          'dana-pendidikan': {
+            title: 'Dana Pendidikan',
+            description: 'Template lengkap buat orang tua yang ingin merencanakan biaya sekolah anak secara terstruktur. Dashboard otomatis menampilkan total estimasi vs pengeluaran aktual. Ada fitur School Comparison yang otomatis cek sekolah mana yang sesuai budget. Payment Tracker dengan status warna otomatis, plus simulasi menabung per bulan. Cocok untuk persiapan dana pendidikan dari SD, SMP, SMA hingga Universitas.',
+          },
+          'budget-pernikahan': {
+            title: 'Simulasi Budget Pernikahan',
+            description: 'Simulasi budget pernikahan dengan berbagai opsi pengeluaran dan pemasukan.',
+          },
+        },
       },
       finalCTA: {
         headline: 'Keuangan belum ideal bukan alasan untuk menunda perencanaan.',
@@ -702,6 +739,43 @@ export const translations = {
         next: 'Next product',
         regionLabel: 'Digital product list',
         cta: 'See all financial tools',
+        modal: {
+          title: 'Digital Products & Templates',
+          subtitle: 'tools for your financial glow-up',
+          close: 'Close',
+          freeSection: 'Free Downloads',
+          paidSection: 'Premium Tools',
+          more: 'more',
+          less: 'less',
+          downloadFree: 'Download Free',
+          getTemplate: 'Get This Template',
+        },
+        items: {
+          'template-budgeting': {
+            title: 'Budgeting Template',
+            description: 'A complete budgeting template that helps you manage your money in a more structured way, without the hassle. The automated dashboard summarises your income, spending, savings and remaining budget every month. Break down every spending category, from household needs, lifestyle and instalments to sinking funds. Includes a Budget Tracker to compare plan vs actual, a Cash Flow Summary, and automatic indicators that show whether your spending is still on track. Great if you want to start budgeting, build healthier money habits, and know where your money goes each month.',
+          },
+          'thr-budget-2026': {
+            title: 'THR Budget 2026 Template',
+            description: 'Plan your THR (holiday bonus) allocation with automated calculations for savings and spending.',
+          },
+          'simulasi-KPR': {
+            title: 'Mortgage (KPR) Simulator',
+            description: 'Want to buy a home but not sure what the monthly instalments would be? This template runs the mortgage simulation for you. Just enter the house price, down payment, tenor and interest rate to see your monthly instalment, total interest and total payment. Compare up to 3 scenarios at once! Also includes a property comparison, a budget tracker for notary fees and taxes, an instalment schedule for the first 12 months, estimated moving costs, plus tips and a mortgage document checklist.',
+          },
+          'dana-pensiun': {
+            title: 'Retirement Fund',
+            description: 'Start preparing for retirement now, whatever your age! Enter your current age, target retirement age, estimated monthly expenses, and inflation and investment return assumptions — the template instantly calculates the total fund you need and how much to save each month. Compare scenarios to see the difference between starting to save at 25 vs 35. Includes a future value simulation with compound interest. Great for employees, freelancers and young entrepreneurs.',
+          },
+          'dana-pendidikan': {
+            title: 'Education Fund',
+            description: "A complete template for parents who want to plan their children's school costs in a structured way. The automated dashboard shows total estimated vs actual spending. The School Comparison feature automatically checks which schools fit your budget. Includes a Payment Tracker with automatic colour-coded statuses, plus a monthly savings simulation. Great for building an education fund from primary school through to university.",
+          },
+          'budget-pernikahan': {
+            title: 'Wedding Budget Simulator',
+            description: 'Simulate your wedding budget with a range of expense and income options.',
+          },
+        },
       },
       finalCTA: {
         headline: 'You do not need your finances to be perfect before you start planning them.',
