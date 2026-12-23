@@ -141,6 +141,7 @@ export default function BookingFlow({ enabled, dates, slotsByDate, payment, pric
         body: JSON.stringify(form),
       });
       const data = await res.json();
+      if (data.code === 'availability_unverified') throw new Error(t.payment.availabilityUnverified);
       if (!res.ok || !data.success) throw new Error(data.message || 'Gagal');
       setPaymentUrl(data.paymentUrl ?? null);
       setBookingId(data.bookingId);

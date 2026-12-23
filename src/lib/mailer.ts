@@ -1,6 +1,7 @@
 // src/lib/mailer.ts
 import 'server-only';
 import nodemailer, { type Transporter } from 'nodemailer';
+import { canContactCustomers } from './customer-contact';
 
 /**
  * Outbound transactional mail over Gmail SMTP, using the app password already
@@ -22,8 +23,9 @@ const FROM_NAME = process.env.MAIL_FROM_NAME || 'Teman Tumbuh';
 
 let cached: Transporter | null = null;
 
+/** False outside production too, so callers never take the send-once claim there. */
 export function isMailerConfigured(): boolean {
-  return Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+  return canContactCustomers() && Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
 }
 
 function transporter(): Transporter {

@@ -412,6 +412,7 @@ export const translations = {
           saveLink: 'Simpan link ini untuk cek status booking-mu kapan saja:',
           payNow: 'Bayar Sekarang',
           toStatus: 'Lihat Status Booking',
+          availabilityUnverified: 'Jadwal belum bisa dicek. Coba lagi beberapa saat lagi.',
           noPayUrl: 'Halaman pembayaran belum bisa dibuat. Buka halaman status untuk melanjutkan pembayaran.',
         },
         status: {
@@ -965,6 +966,7 @@ export const translations = {
           saveLink: 'Save this link to check your booking status anytime:',
           payNow: 'Pay Now',
           toStatus: 'View Booking Status',
+          availabilityUnverified: 'We could not check this schedule. Please try again in a few minutes.',
           noPayUrl: 'The payment page could not be created yet. Open the status page to continue your payment.',
         },
         status: {
