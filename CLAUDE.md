@@ -235,9 +235,12 @@ src/
         InvoiceGenerator.tsx
         [id]/page.tsx                 # Single invoice view
         list/
+      quotation/                      # Training quotation tool (Indonesian only)
+        new/page.tsx                  # ?from=<id> duplicates a quotation
+        [id]/page.tsx
     keystatic/[[...params]]/page.tsx  # Keystatic CMS admin (/keystatic)
     api/
-      admin/                          # bookings, availability + package settings
+      admin/                          # bookings, availability + package settings, quotation (save, delete, PDF/Word export)
       konsultasi/                     # book, payment status + webhook, payment proof
       contact/route.ts
       health-check-lead/route.ts
@@ -288,6 +291,12 @@ src/
     invoice-payments.ts
     invoice-store.ts
     keystatic.ts
+    quotation-store.ts                # Google Sheets tab "Quotations"
+    quotation/
+      template.ts                     # Default text, rundown templates, profile
+      document.ts                     # Content as blocks — preview, PDF and Word all render this
+      pdf.tsx
+      docx.ts
     supabase.ts
 
   types/
