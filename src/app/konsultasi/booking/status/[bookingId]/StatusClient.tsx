@@ -10,6 +10,7 @@ import {
   BookingSteps, Heading, SummaryList, TotalRow,
   card, outlineButton, payButton, primaryButton, textLink,
 } from '../../BookingUI';
+import { PaymentOverlay } from '../../PaymentOverlay';
 import { googleCalendarUrl, minutesLeft, pollDelay } from '../../lib/payment-view';
 
 type StatusPayload = {
@@ -27,30 +28,29 @@ type StatusPayload = {
 type Props = {
   bookingId: string;
   whatsappUrl: string;
-  /** Mayar has just sent the customer back. */
-  returned: boolean;
+  /** Arrived from the Pay button: open the payment overlay straight away. */
+  payNow: boolean;
   durationMinutes: number;
 };
 
-/** How long to say "checking" after Mayar's return before offering to pay again. */
-const CHECKING_MS = 60_000;
-
-export default function StatusClient({ bookingId, whatsappUrl, returned, durationMinutes }: Props) {
+export default function StatusClient({ bookingId, whatsappUrl, payNow, durationMinutes }: Props) {
   const { lang } = useLang();
   const t = translations[lang].konsultasi.booking;
   const [data, setData] = useState<StatusPayload | null>(null);
   const [problem, setProblem] = useState<'notFound' | 'loadError' | null>(null);
   const [busy, setBusy] = useState(true);
-  const [justReturned, setJustReturned] = useState(returned);
+  // The link the overlay is showing. Kept apart from `data`, so a background check
+  // can never reload the payment page under the customer's fingers.
+  const [payUrl, setPayUrl] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const openOnLoad = useRef(payNow);
   // When the status was last read; also drives the countdown between checks.
   const [checkedAt, setCheckedAt] = useState(0);
   const [now, setNow] = useState(0);
   const checks = useRef(0);
-  const inFlight = useRef(false);
+  const inFlight = useRef<Promise<void> | null>(null);
 
-  const load = useCallback(async () => {
-    if (inFlight.current) return;
-    inFlight.current = true;
+  const fetchStatus = useCallback(async () => {
     setBusy(true);
     try {
       const res = await fetch(`/api/konsultasi/payment/status/${bookingId}`, { cache: 'no-store' });
@@ -62,20 +62,36 @@ export default function StatusClient({ bookingId, whatsappUrl, returned, duratio
       const json = (await res.json()) as StatusPayload;
       if (!res.ok || !json.success) throw new Error();
       setData(json);
+      if (openOnLoad.current && json.status === 'pending_payment' && json.paymentUrl) {
+        openOnLoad.current = false;
+        setPayUrl(json.paymentUrl);
+      }
       setProblem(null);
       setCheckedAt(Date.now());
       setNow(Date.now());
     } catch {
       setProblem('loadError'); // keep whatever is already on screen
     } finally {
-      inFlight.current = false;
       setBusy(false);
     }
   }, [bookingId]);
 
+  /** Read the status, sharing the request when one is already on its way. */
+  const load = useCallback(() => {
+    inFlight.current ??= fetchStatus().finally(() => {
+      inFlight.current = null;
+    });
+    return inFlight.current;
+  }, [fetchStatus]);
+
   useEffect(() => {
     load();
   }, [load]);
+
+  // A refresh should show the booking, not throw the payment page open again.
+  useEffect(() => {
+    if (payNow) window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, [payNow]);
 
   const status = data?.status;
   const pending = status === 'pending_payment';
@@ -119,11 +135,18 @@ export default function StatusClient({ bookingId, whatsappUrl, returned, duratio
     return () => clearInterval(id);
   }, [pending]);
 
-  useEffect(() => {
-    if (!returned) return;
-    const id = setTimeout(() => setJustReturned(false), CHECKING_MS);
-    return () => clearTimeout(id);
-  }, [returned]);
+  const openPayment = (url: string) => {
+    checks.current = 0; // back to quick checks
+    setPayUrl(url);
+  };
+
+  // Closing the overlay proves nothing either way, so ask the server.
+  const closePayment = useCallback(async () => {
+    setPayUrl(null);
+    setConfirming(true);
+    await load();
+    setConfirming(false);
+  }, [load]);
 
   const shell = 'mx-auto flex w-full max-w-xl flex-col gap-5 px-5 pb-12';
 
@@ -155,7 +178,7 @@ export default function StatusClient({ bookingId, whatsappUrl, returned, duratio
   const paid = status === 'paid';
   const expired = status === 'expired';
   const refunded = status === 'refunded';
-  const checking = pending && justReturned;
+  const checking = pending && confirming;
 
   const fmtDate = (iso: string) =>
     new Date(`${iso}T00:00:00`).toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', {
@@ -260,7 +283,6 @@ export default function StatusClient({ bookingId, whatsappUrl, returned, duratio
         {hero(Clock, 'bg-light-blue text-primary', t.status.checkingTitle, t.status.checkingBody)}
         {summary}
         {reference}
-        {info(t.status.checkingNote)}
       </div>
     );
   }
@@ -281,7 +303,7 @@ export default function StatusClient({ bookingId, whatsappUrl, returned, duratio
         )}
         {summary}
         {data.paymentUrl ? (
-          <a href={data.paymentUrl} className={payButton}>{t.confirm.pay} {amount}</a>
+          <button type="button" onClick={() => openPayment(data.paymentUrl!)} className={payButton}>{t.confirm.pay} {amount}</button>
         ) : (
           info(t.payment.noPayUrl)
         )}
@@ -295,6 +317,7 @@ export default function StatusClient({ bookingId, whatsappUrl, returned, duratio
         </div>
         {reference}
         <a href={wa(t.success.waPaid)} target="_blank" rel="noopener noreferrer" className={textLink}>{t.status.alreadyPaid}</a>
+        {payUrl && <PaymentOverlay url={payUrl} onClose={closePayment} />}
       </div>
     );
   }

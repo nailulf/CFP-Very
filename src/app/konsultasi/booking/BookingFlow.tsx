@@ -12,6 +12,7 @@ import {
 } from './BookingUI';
 import { EMPTY_BOOKING, type BookingForm, type BookingStep } from './lib/types';
 import { parseDraft, readDraft, saveDraft } from './lib/draft';
+import { PAY_NOW_PARAM } from '@/lib/konsultasi-payment-window';
 import { formatIDR } from '@/lib/konsultasi-packages';
 import type { KonsultasiPackageId } from '@/lib/konsultasi-packages';
 import type { PackagePricing } from '@/lib/settings-config';
@@ -63,16 +64,6 @@ export default function BookingFlow({ enabled, dates, slotsByDate: offered, what
   useEffect(() => {
     if (restored && !submitting) saveDraft({ step, form });
   }, [restored, submitting, step, form]);
-
-  // Browsers can bring this page back from memory when the customer presses Back
-  // on Mayar. Its address is already the status page by then, so load that.
-  useEffect(() => {
-    const onShow = (e: PageTransitionEvent) => {
-      if (e.persisted && window.location.pathname.includes('/booking/status/')) window.location.reload();
-    };
-    window.addEventListener('pageshow', onShow);
-    return () => window.removeEventListener('pageshow', onShow);
-  }, []);
 
   const set = (patch: Partial<BookingForm>) => setForm((f) => ({ ...f, ...patch }));
   const touch = (k: 'name' | 'email' | 'phone') => setTouched((prev) => ({ ...prev, [k]: true }));
@@ -143,15 +134,9 @@ export default function BookingFlow({ enabled, dates, slotsByDate: offered, what
 
       // Keep the customer's details for a possible rebooking, but not this schedule.
       saveDraft({ step: 'schedule', form: { ...form, date: '', timeSlot: '' } });
-      const statusPath = `/konsultasi/booking/status/${data.bookingId}`;
-      if (data.paymentUrl) {
-        // Pay in this tab. The status page takes this page's place in the history
-        // first, so Back from Mayar shows the booking rather than an empty form.
-        window.history.replaceState(null, '', statusPath);
-        window.location.assign(data.paymentUrl);
-      } else {
-        window.location.replace(statusPath);
-      }
+      // The status page takes this page's place and opens the payment on top of
+      // itself, so closing the payment always leaves the customer at their booking.
+      router.replace(`/konsultasi/booking/status/${data.bookingId}?${PAY_NOW_PARAM}=1`);
     } catch {
       setError(t.confirm.error);
       setSubmitting(false);

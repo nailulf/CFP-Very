@@ -4,10 +4,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const getInvoice = vi.fn();
 const createInvoice = vi.fn();
 const isMayarConfigured = vi.fn(() => true);
+let transactionPaid = true;
 vi.mock('./mayar', async (importOriginal) => ({
   getInvoice: (...a: unknown[]) => getInvoice(...a),
   createInvoice: (...a: unknown[]) => createInvoice(...a),
   isMayarConfigured: () => isMayarConfigured(),
+  isInvoicePaid: async (i: { status?: string }) => i.status === 'paid' && transactionPaid,
   // Pure URL normalizer — use the real one so tests exercise actual behavior.
   invoiceUrl: (await importOriginal<typeof import('./mayar')>()).invoiceUrl,
 }));
@@ -70,6 +72,7 @@ function booking(overrides: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  transactionPaid = true;
   isMayarConfigured.mockReturnValue(true);
   getAvailabilityConfig.mockResolvedValue({ slotMinutes: 90 });
   createBookingEvent.mockResolvedValue({ meetLink: 'https://meet.google.com/abc' });
@@ -214,6 +217,16 @@ describe('reconcileBookingStatus', () => {
     getInvoice.mockRejectedValue(new Error('mayar down'));
     const r = await reconcileBookingStatus('KB-1', ORIGIN);
     expect(r?.paymentUrl).toBe('https://x.myr.id/invoices/abc');
+  });
+
+  it('stays pending while the transaction itself is not paid', async () => {
+    transactionPaid = false;
+    getBookingById.mockResolvedValue(booking());
+    getInvoice.mockResolvedValue({ id: 'inv-1', status: 'paid' });
+    expect((await reconcileBookingStatus('KB-1', ORIGIN))?.status).toBe('pending_payment');
+    expect(await confirmPayment('KB-1')).toBe(false);
+    expect(markPaid).not.toHaveBeenCalled();
+    expect(createBookingEvent).not.toHaveBeenCalled();
   });
 
   it('reports when the payment window closes', async () => {

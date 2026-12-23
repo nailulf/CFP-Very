@@ -3,6 +3,7 @@ import { isMailerConfigured } from './mailer';
 import { createBookingEvent } from './google-calendar';
 
 const EVENT = {
+  bookingId: 'KB-TEST1',
   date: '2026-06-19', time: '10:00', durationMinutes: 60,
   summary: 's', description: 'd', clientEmail: 'client@example.com',
 };

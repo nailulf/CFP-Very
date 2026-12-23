@@ -1,6 +1,6 @@
 // src/lib/konsultasi-payment-confirm.ts
 import 'server-only';
-import { createInvoice, getInvoice, invoiceUrl, isMayarConfigured } from './mayar';
+import { createInvoice, getInvoice, invoiceUrl, isInvoicePaid, isMayarConfigured } from './mayar';
 import {
   claimConfirmationEmail,
   getBookingById,
@@ -78,6 +78,8 @@ async function ensureCalendarEvent(
   try {
     const config = await getAvailabilityConfig();
     event = await createBookingEvent({
+      bookingId: b.id,
+      recreate: force,
       date: b.date,
       time: b.time,
       durationMinutes: config.slotMinutes,
@@ -205,7 +207,7 @@ export async function confirmPayment(bookingId: string): Promise<boolean> {
   if (!CONFIRMABLE_STATUSES.has(b.paymentStatus)) return false;
   if (!b.invoiceId) return false;
   const invoice = await getInvoice(b.invoiceId);
-  if (invoice.status !== 'paid') return false;
+  if (!(await isInvoicePaid(invoice))) return false;
   await markPaid(bookingId, 'mayar');
   await fulfillPaidBooking(b, siteOrigin());
   return true;
@@ -358,7 +360,7 @@ export async function reconcileBookingStatus(
   // Reconcile against Mayar (covers a missed webhook).
   try {
     const invoice = await getInvoice(b.invoiceId);
-    if (invoice.status === 'paid') {
+    if (await isInvoicePaid(invoice)) {
       await markPaid(bookingId, 'mayar');
       const meetLink = await fulfillPaidBooking(b, siteOrigin(origin));
       return { ...result('paid'), meetLink };

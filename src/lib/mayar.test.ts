@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createInvoice, getInvoice, invoiceUrl, isMayarConfigured } from './mayar';
+import { createInvoice, getInvoice, invoiceUrl, isInvoicePaid, isMayarConfigured } from './mayar';
 
 const fetchMock = vi.fn();
 
@@ -7,7 +7,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
   fetchMock.mockReset();
   process.env.MAYAR_API_KEY = 'key-123';
-  process.env.MAYAR_BASE_URL = 'https://api.mayar.club/hl/v2';
+  process.env.MAYAR_BASE_URL = 'https://api.mayar.io/hl/v2';
 });
 
 afterEach(() => {
@@ -51,7 +51,7 @@ describe('createInvoice', () => {
     expect(inv.link).toBe('https://x.myr.id/invoices/abc');
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://api.mayar.club/hl/v2/invoices/create');
+    expect(url).toBe('https://api.mayar.io/hl/v2/invoices/create');
     expect(init.method).toBe('POST');
     expect(init.headers.Authorization).toBe('Bearer key-123');
     const body = JSON.parse(init.body);
@@ -60,35 +60,11 @@ describe('createInvoice', () => {
     ]);
     expect(body.expiredAt).toBe('2026-07-02T04:00:00.000Z');
     expect(body.extraData).toEqual({ bookingId: 'KB-TEST1' });
+    // Only fields Mayar documents for this endpoint.
+    expect(body).not.toHaveProperty('redirectUrl');
     expect(body.mobile).toBe('0812');
     expect(body.description).toContain('KB-TEST1');
     expect(body.description).toContain('https://site.com/konsultasi/booking/status/KB-TEST1');
-  });
-
-  const INPUT = {
-    bookingId: 'KB-TEST1', name: 'A', email: 'a@x.com', mobile: '0',
-    serviceLabel: 'S', amount: 1, expiredAt: new Date(), statusUrl: 'https://s/KB-TEST1',
-  };
-  const sentBody = (call: number) => JSON.parse(fetchMock.mock.calls[call][1].body);
-
-  it('asks Mayar to send the customer back to the status page', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(200, { data: { id: 'inv-1' } }));
-    await createInvoice(INPUT);
-    expect(sentBody(0).redirectUrl).toBe('https://s/KB-TEST1?kembali=1');
-  });
-
-  it('still creates the invoice, without the redirect, when Mayar answers 400', async () => {
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse(400, { messages: 'redirectUrl is not supported' }))
-      .mockResolvedValueOnce(jsonResponse(200, { data: { id: 'inv-2' } }));
-    expect((await createInvoice(INPUT)).id).toBe('inv-2');
-    expect(sentBody(1)).not.toHaveProperty('redirectUrl');
-  });
-
-  it('does not retry on a server error (the invoice may already exist)', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(500, { messages: 'boom' }));
-    await expect(createInvoice(INPUT)).rejects.toThrow(/boom/);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('throws with Mayar messages on non-2xx', async () => {
@@ -118,7 +94,31 @@ describe('getInvoice', () => {
     const inv = await getInvoice('inv-1');
     expect(inv.status).toBe('paid');
     const [url] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://api.mayar.club/hl/v2/invoices/inv-1');
+    expect(url).toBe('https://api.mayar.io/hl/v2/invoices/inv-1');
+  });
+});
+
+describe('isInvoicePaid', () => {
+  const answer = (statuses: Record<string, string>) =>
+    fetchMock.mockImplementation(async (url: string) =>
+      jsonResponse(200, { data: { status: statuses[url.split('/').pop()!] } }),
+    );
+
+  it('needs a paid transaction as well as a paid invoice', async () => {
+    answer({ t1: 'created', t2: 'paid' });
+    const invoice = { id: 'i', status: 'paid', transactionId: 't1', transactions: [{ id: 't1' }, { id: 't2' }] };
+    expect(await isInvoicePaid(invoice)).toBe(true);
+    answer({ t1: 'created', t2: 'created' });
+    expect(await isInvoicePaid(invoice)).toBe(false);
+  });
+
+  it('is false without a transaction to verify', async () => {
+    expect(await isInvoicePaid({ id: 'i', status: 'paid' })).toBe(false);
+  });
+
+  it('does not look up transactions for an unpaid invoice', async () => {
+    expect(await isInvoicePaid({ id: 'i', status: 'unpaid', transactionId: 't1' })).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

@@ -483,6 +483,12 @@ export const translations = {
         },
         payment: {
           availabilityUnverified: 'Jadwal belum bisa dicek. Coba lagi beberapa saat lagi.',
+          title: 'Pembayaran',
+          close: 'Tutup pembayaran',
+          loading: 'Memuat halaman pembayaran…',
+          frameTitle: 'Halaman pembayaran Mayar',
+          notShowing: 'Halaman tidak muncul?',
+          openFull: 'Buka halaman Mayar',
           noPayUrl: 'Halaman pembayaran sedang disiapkan. Tombol bayar akan muncul di sini.',
         },
         status: {
@@ -490,7 +496,6 @@ export const translations = {
           loading: 'Memuat status booking…',
           checkingTitle: 'Mengecek pembayaranmu',
           checkingBody: 'Biasanya hanya beberapa detik. Kamu tidak perlu membayar lagi.',
-          checkingNote: 'Boleh tutup halaman ini. Konfirmasi tetap dikirim ke emailmu.',
           pendingTitle: 'Selesaikan pembayaranmu',
           pendingBody: 'Jadwalmu masih kami simpan.',
           payBefore: 'Bayar sebelum',
@@ -1137,6 +1142,12 @@ export const translations = {
         },
         payment: {
           availabilityUnverified: 'We could not check this schedule. Please try again in a few minutes.',
+          title: 'Payment',
+          close: 'Close payment',
+          loading: 'Loading the payment page…',
+          frameTitle: 'Mayar payment page',
+          notShowing: 'Page not showing?',
+          openFull: 'Open the Mayar page',
           noPayUrl: 'Your payment page is being prepared. The pay button will appear here.',
         },
         status: {
@@ -1144,7 +1155,6 @@ export const translations = {
           loading: 'Loading your booking status…',
           checkingTitle: 'Checking your payment',
           checkingBody: 'This usually takes a few seconds. You do not need to pay again.',
-          checkingNote: 'You can close this page. We will still email your confirmation.',
           pendingTitle: 'Complete your payment',
           pendingBody: 'We are still holding your time slot.',
           payBefore: 'Pay before',

@@ -2,7 +2,7 @@ import React from 'react';
 import { Metadata } from 'next';
 import StatusClient from './StatusClient';
 import { getPaymentDisplay } from '@/lib/konsultasi-payment';
-import { RETURNED_PARAM } from '@/lib/konsultasi-payment-window';
+import { PAY_NOW_PARAM } from '@/lib/konsultasi-payment-window';
 import { getAvailabilityConfig } from '@/lib/settings-store';
 
 export const metadata: Metadata = {
@@ -21,14 +21,13 @@ export default async function BookingStatusPage({
 }) {
   const { bookingId } = await params;
   const { slotMinutes } = await getAvailabilityConfig();
-  // Mayar may add its own query to the return link, so only the key counts.
-  const returned = RETURNED_PARAM in (await searchParams);
+  const payNow = PAY_NOW_PARAM in (await searchParams);
   return (
     <main className="flex min-h-[calc(100dvh-65px)] flex-col bg-page-bg pt-6 sm:pt-8">
       <StatusClient
         bookingId={bookingId}
         whatsappUrl={getPaymentDisplay().whatsappUrl}
-        returned={returned}
+        payNow={payNow}
         durationMinutes={slotMinutes}
       />
     </main>

@@ -1,8 +1,7 @@
 import 'server-only';
-import { RETURNED_PARAM } from './konsultasi-payment-window';
 
 // Thin client for the Mayar Headless API v2 (https://docs.mayar.id/api-reference-v2/introduction).
-// Sandbox base URL: https://api.mayar.club/hl/v2 — select via MAYAR_BASE_URL.
+// Sandbox base URL: https://api.mayar.io/hl/v2 — select via MAYAR_BASE_URL.
 const DEFAULT_BASE_URL = 'https://api.mayar.id/hl/v2';
 
 type MayarEnvelope<T> = { statusCode: number; messages: string; data: T };
@@ -16,6 +15,8 @@ export type MayarInvoice = {
   paymentUrl?: string;
   /** Present on the detail endpoint: 'paid' | 'unpaid' | 'closed'. */
   status?: string;
+  /** Detail endpoint: every payment attempt made on this invoice. */
+  transactions?: { id: string }[];
 };
 
 const ABSOLUTE_URL = /^https?:\/\//;
@@ -37,12 +38,6 @@ export function isMayarConfigured(): boolean {
   return Boolean(process.env.MAYAR_API_KEY);
 }
 
-class MayarError extends Error {
-  constructor(message: string, readonly status: number) {
-    super(message);
-  }
-}
-
 async function mayarFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const key = process.env.MAYAR_API_KEY;
   if (!key) throw new Error('MAYAR_API_KEY not configured');
@@ -58,10 +53,7 @@ async function mayarFetch<T>(path: string, init?: RequestInit): Promise<T> {
   });
   const body = (await res.json().catch(() => null)) as MayarEnvelope<T> | null;
   if (!res.ok || !body) {
-    throw new MayarError(
-      `Mayar ${path} failed (${res.status}): ${body?.messages ?? 'no response body'}`,
-      res.status,
-    );
+    throw new Error(`Mayar ${path} failed (${res.status}): ${body?.messages ?? 'no response body'}`);
   }
   return body.data;
 }
@@ -76,35 +68,41 @@ export type CreateInvoiceInput = {
   /** IDR. */
   amount: number;
   expiredAt: Date;
-  /** Public status-page URL — where Mayar returns the customer, and printed on the invoice. */
+  /** Public status-page URL — printed on the invoice so the customer can find their way back. */
   statusUrl: string;
 };
 
 export async function createInvoice(input: CreateInvoiceInput): Promise<MayarInvoice> {
-  const payload = {
-    name: input.name,
-    email: input.email,
-    mobile: input.mobile || '-',
-    items: [{ quantity: 1, rate: input.amount, description: input.serviceLabel }],
-    description: `${input.bookingId} — ${input.serviceLabel}\nCek status booking: ${input.statusUrl}`,
-    expiredAt: input.expiredAt.toISOString(),
-    extraData: { bookingId: input.bookingId },
-  };
-  const create = (body: object) =>
-    mayarFetch<MayarInvoice>('/invoices/create', { method: 'POST', body: JSON.stringify(body) });
-
-  try {
-    return await create({ ...payload, redirectUrl: `${input.statusUrl}?${RETURNED_PARAM}=1` });
-  } catch (error) {
-    // Mayar answers 400 where it can't store a redirectUrl. Being payable matters
-    // more than the automatic return, so try once more without it. A 400 created
-    // nothing, so this can't leave a duplicate invoice.
-    if (!(error instanceof MayarError) || error.status !== 400) throw error;
-    console.error('Mayar refused the invoice; retrying without redirectUrl:', error);
-    return create(payload);
-  }
+  return mayarFetch<MayarInvoice>('/invoices/create', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: input.name,
+      email: input.email,
+      mobile: input.mobile || '-',
+      items: [{ quantity: 1, rate: input.amount, description: input.serviceLabel }],
+      description: `${input.bookingId} — ${input.serviceLabel}\nCek status booking: ${input.statusUrl}`,
+      expiredAt: input.expiredAt.toISOString(),
+      extraData: { bookingId: input.bookingId },
+    }),
+  });
 }
 
 export async function getInvoice(id: string): Promise<MayarInvoice> {
   return mayarFetch<MayarInvoice>(`/invoices/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Has this invoice really been paid? Both the invoice and one of its
+ * transactions must say so; anything else counts as not paid (yet).
+ */
+export async function isInvoicePaid(invoice: MayarInvoice): Promise<boolean> {
+  if (invoice.status !== 'paid') return false;
+  const ids = new Set([invoice.transactionId, ...(invoice.transactions ?? []).map((t) => t.id)]);
+  for (const id of ids) {
+    if (!id) continue;
+    const transaction = await mayarFetch<{ status?: string }>(`/transactions/${encodeURIComponent(id)}`);
+    if (transaction.status === 'paid') return true;
+  }
+  console.error(`Mayar invoice ${invoice.id} is paid, but none of its transactions is.`);
+  return false;
 }
