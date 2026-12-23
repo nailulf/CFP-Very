@@ -13,7 +13,7 @@ import { translations } from '@/lib/translations';
  * would be a different — and inaccurate — claim.
  *
  * The lockups have very different proportions (Pinhome and Indolab Utama are
- * stacked marks, Bank Indonesia a 3.16:1 horizontal lockup), so they are
+ * stacked marks, most others are wide horizontal lockups), so they are
  * balanced by eye per logo rather than forced to a single height — equal
  * heights would leave Bank Indonesia's wordmark tiny next to Pinhome's.
  */
@@ -39,6 +39,48 @@ const CLIENTS = [
     height: 282,
     className: 'h-[52px] w-auto',
   },
+  {
+    name: 'Tokopedia',
+    src: '/images/logo-tokopedia.png',
+    width: 1112,
+    height: 240,
+    className: 'h-[30px] w-auto',
+  },
+  {
+    name: 'Mayora',
+    src: '/images/logo-mayora.png',
+    width: 198,
+    height: 39,
+    className: 'h-[28px] w-auto',
+  },
+  {
+    name: 'AIESEC',
+    src: '/images/logo-aiesec.png',
+    width: 1166,
+    height: 180,
+    className: 'h-[24px] w-auto',
+  },
+  {
+    name: '@america',
+    src: '/images/logo-america.png',
+    width: 602,
+    height: 285,
+    className: 'h-[48px] w-auto',
+  },
+  {
+    name: 'Universitas Sebelas Maret',
+    src: '/images/logo-uns.png',
+    width: 797,
+    height: 300,
+    className: 'h-[46px] w-auto',
+  },
+  {
+    name: 'Clariant',
+    src: '/images/logo-clariant.png',
+    width: 460,
+    height: 108,
+    className: 'h-[30px] w-auto',
+  },
 ];
 
 export const ClientStrip: React.FC = () => {
@@ -51,11 +93,11 @@ export const ClientStrip: React.FC = () => {
     <section className="bg-page-bg pt-16 pb-16 lg:pt-20 lg:pb-20" aria-label={t.label}>
       <div className="mx-auto w-full max-w-screen-xl px-5 sm:px-10 lg:px-20">
         <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-subtle whitespace-nowrap">
+          <span className="w-full text-center font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-subtle whitespace-nowrap">
             {t.label}
           </span>
 
-          <ul className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6 list-none m-0 p-0">
+          <ul className="flex max-w-3xl flex-wrap items-center justify-center gap-x-12 gap-y-6 list-none m-0 p-0">
             {CLIENTS.map((c) => (
               <li key={c.name}>
                 {/* Greyscale keeps the strip from competing with the hero;
