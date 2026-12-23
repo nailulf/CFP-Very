@@ -1,7 +1,7 @@
 import 'server-only';
 
 // Thin client for the Mayar Headless API v2 (https://docs.mayar.id/api-reference-v2/introduction).
-// Sandbox base URL: https://api.mayar.club/hl/v2 — select via MAYAR_BASE_URL.
+// Sandbox base URL: https://api.mayar.io/hl/v2 — select via MAYAR_BASE_URL.
 const DEFAULT_BASE_URL = 'https://api.mayar.id/hl/v2';
 
 type MayarEnvelope<T> = { statusCode: number; messages: string; data: T };
@@ -15,6 +15,8 @@ export type MayarInvoice = {
   paymentUrl?: string;
   /** Present on the detail endpoint: 'paid' | 'unpaid' | 'closed'. */
   status?: string;
+  /** Detail endpoint: every payment attempt made on this invoice. */
+  transactions?: { id: string }[];
 };
 
 const ABSOLUTE_URL = /^https?:\/\//;
@@ -66,7 +68,7 @@ export type CreateInvoiceInput = {
   /** IDR. */
   amount: number;
   expiredAt: Date;
-  /** Public status-page URL — included on the invoice so the customer can find their way back. */
+  /** Public status-page URL — printed on the invoice so the customer can find their way back. */
   statusUrl: string;
 };
 
@@ -87,4 +89,20 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<MayarInv
 
 export async function getInvoice(id: string): Promise<MayarInvoice> {
   return mayarFetch<MayarInvoice>(`/invoices/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Has this invoice really been paid? Both the invoice and one of its
+ * transactions must say so; anything else counts as not paid (yet).
+ */
+export async function isInvoicePaid(invoice: MayarInvoice): Promise<boolean> {
+  if (invoice.status !== 'paid') return false;
+  const ids = new Set([invoice.transactionId, ...(invoice.transactions ?? []).map((t) => t.id)]);
+  for (const id of ids) {
+    if (!id) continue;
+    const transaction = await mayarFetch<{ status?: string }>(`/transactions/${encodeURIComponent(id)}`);
+    if (transaction.status === 'paid') return true;
+  }
+  console.error(`Mayar invoice ${invoice.id} is paid, but none of its transactions is.`);
+  return false;
 }

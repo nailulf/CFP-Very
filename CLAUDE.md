@@ -222,7 +222,7 @@ src/
         types.ts
     konsultasi/
       page.tsx                        # Consultation landing (/konsultasi)
-      booking/                        # Booking wizard + payment status page
+      booking/                        # Booking wizard + payment status page (slim BookingHeader, no footer)
     korporat/page.tsx                 # Corporate training (/korporat)
     admin/                            # Login-protected back office (/admin)
       login/

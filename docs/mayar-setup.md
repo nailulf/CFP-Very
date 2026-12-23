@@ -4,8 +4,8 @@
 
 | Var | Value |
 |---|---|
-| `MAYAR_API_KEY` | Mayar dashboard → API Keys → generate a **Read & Write** key. Sandbox (mayar.club) and production (mayar.id) use **separate keys**. |
-| `MAYAR_BASE_URL` | Development: `https://api.mayar.club/hl/v2` · Production: `https://api.mayar.id/hl/v2` |
+| `MAYAR_API_KEY` | Mayar dashboard → API Keys → generate a **Read & Write** key. Sandbox (web.mayar.io) and production (mayar.id) use **separate keys**. |
+| `MAYAR_BASE_URL` | Development: `https://api.mayar.io/hl/v2` · Production: `https://api.mayar.id/hl/v2` |
 | `MAYAR_WEBHOOK_TOKEN` | Long random string, e.g. `openssl rand -hex 32`. Shared secret in the webhook URL. |
 | `MAYAR_PUBLIC_ORIGIN` | Optional. Public site origin (e.g. `https://yourdomain.com`) used for the status link shown on invoices; falls back to the request origin. Set it in production so preview/deployment URLs never leak onto invoices. |
 
@@ -20,6 +20,23 @@
    200 response in the deployment logs.
 
 > Note: the webhook token rides in the URL, so it appears in Mayar's logs and any proxy access logs. Rotating `MAYAR_WEBHOOK_TOKEN` (env + re-registering the webhook URL) is the revocation mechanism.
+
+## Embedded checkout
+
+Pressing "Bayar" opens the booking's status page with Mayar's payment page (the
+invoice `link`) in an overlay on top. Rules worth keeping:
+
+- Mayar documents no embed option or return link for invoices. Send only the fields on
+  its [Create Invoice](https://docs.mayar.id/api-reference-v2/invoice/create.md) page.
+- Closing the overlay is not proof of payment. A booking is paid only when the invoice
+  **and** one of its transactions say `paid`; the webhook just prompts that check.
+- "Buka halaman Mayar" in the overlay opens the same link in the full tab, for browsers
+  or payment methods that refuse to run inside a frame.
+- The site sets no Content-Security-Policy. If you add one, allow the host of the
+  invoice `link` in `frame-src`.
+- Each booking has one fixed Google Calendar event id, so repeated notifications can't
+  create a second event. The confirmation email relies on the sheet's column-Q claim,
+  which can't fully rule out a duplicate if two notifications land in the same moment.
 
 ## Calendar invites (separate from Mayar)
 

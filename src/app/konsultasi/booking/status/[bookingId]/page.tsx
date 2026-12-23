@@ -2,6 +2,8 @@ import React from 'react';
 import { Metadata } from 'next';
 import StatusClient from './StatusClient';
 import { getPaymentDisplay } from '@/lib/konsultasi-payment';
+import { PAY_NOW_PARAM } from '@/lib/konsultasi-payment-window';
+import { getAvailabilityConfig } from '@/lib/settings-store';
 
 export const metadata: Metadata = {
   title: 'Status Booking Konsultasi',
@@ -12,13 +14,22 @@ export const dynamic = 'force-dynamic';
 
 export default async function BookingStatusPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ bookingId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { bookingId } = await params;
+  const { slotMinutes } = await getAvailabilityConfig();
+  const payNow = PAY_NOW_PARAM in (await searchParams);
   return (
-    <main className="bg-[#F0F7FA] min-h-screen pt-32 pb-20">
-      <StatusClient bookingId={bookingId} payment={getPaymentDisplay()} />
+    <main className="flex min-h-[calc(100dvh-65px)] flex-col bg-page-bg pt-6 sm:pt-8">
+      <StatusClient
+        bookingId={bookingId}
+        whatsappUrl={getPaymentDisplay().whatsappUrl}
+        payNow={payNow}
+        durationMinutes={slotMinutes}
+      />
     </main>
   );
 }

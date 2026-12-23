@@ -22,12 +22,12 @@ export default async function BookingPage() {
   const slotsByDate = await getFreeSlotsByDate(config, dates);
 
   return (
-    <main className="bg-[#F0F7FA] min-h-screen pt-32 pb-20">
+    <main className="flex min-h-[calc(100dvh-65px)] flex-col bg-page-bg pt-6 sm:pt-8">
       <BookingFlow
         enabled={config.enabled}
         dates={dates}
         slotsByDate={slotsByDate}
-        payment={getPaymentDisplay()}
+        whatsappUrl={getPaymentDisplay().whatsappUrl}
         pricing={pricing}
       />
     </main>

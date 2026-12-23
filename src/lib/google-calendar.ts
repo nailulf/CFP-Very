@@ -91,6 +91,9 @@ async function queryBusy(
 }
 
 export type BookingEventInput = {
+  bookingId: string;
+  /** Admin asked for a new event although one may already exist. */
+  recreate?: boolean;
   /** 'YYYY-MM-DD' (WIB). */
   date: string;
   /** 'HH:mm' (WIB). */
@@ -112,6 +115,16 @@ function addMinutes(time: string, minutes: number): string {
   const [h, m] = time.split(':').map(Number);
   const total = h * 60 + m + minutes;
   return `${pad(Math.floor(total / 60) % 24)}:${pad(total % 60)}`;
+}
+
+/**
+ * A fixed event id per booking, so Google itself refuses a second event (and a
+ * second invite) when two payment notifications race. Event ids allow only a–v
+ * and digits, hence the hex. A deliberate re-create gets an id of its own.
+ */
+function eventId(bookingId: string, recreate = false): string {
+  const id = `kb${Buffer.from(bookingId).toString('hex')}`;
+  return recreate ? `${id}r${Date.now().toString(32)}` : id;
 }
 
 /**
@@ -143,7 +156,9 @@ export async function createBookingEvent(input: BookingEventInput): Promise<Book
     if (HOST_EMAIL && HOST_EMAIL.toLowerCase() !== input.clientEmail.toLowerCase()) {
       attendees.push({ email: HOST_EMAIL, responseStatus: 'accepted' });
     }
+    const id = eventId(input.bookingId, input.recreate);
     const body = {
+      id,
       summary: input.summary,
       description: input.description,
       start: { dateTime: `${input.date}T${input.time}:00`, timeZone: CALENDAR_TZ },
@@ -156,14 +171,19 @@ export async function createBookingEvent(input: BookingEventInput): Promise<Book
         },
       },
     };
-    const url =
-      `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events` +
-      `?conferenceDataVersion=1&sendUpdates=all`;
-    const res = await fetch(url, {
+    const eventsUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events`;
+    let res = await fetch(`${eventsUrl}?conferenceDataVersion=1&sendUpdates=all`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
+    if (res.status === 409) {
+      // Already created for this booking: read it back instead of inviting twice.
+      res = await fetch(`${eventsUrl}/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+    }
     if (!res.ok) {
       // 403/404 here is a configuration mismatch, not an outage: the account
       // behind GOOGLE_OAUTH_REFRESH_TOKEN must own (or hold write access to)
@@ -173,13 +193,18 @@ export async function createBookingEvent(input: BookingEventInput): Promise<Book
           ? ` — the GOOGLE_OAUTH_REFRESH_TOKEN account cannot write to GOOGLE_CALENDAR_ID "${calendarId}";` +
             ' they must be the same Google account (or the calendar shared with it)'
           : '';
-      throw new Error(`events.insert failed (${res.status})${hint}: ${await res.text()}`);
+      throw new Error(`Calendar event request failed (${res.status})${hint}: ${await res.text()}`);
     }
     const ev = (await res.json()) as {
       hangoutLink?: string;
       htmlLink?: string;
+      status?: string;
       conferenceData?: { entryPoints?: { entryPointType?: string; uri?: string }[] };
     };
+    if (ev.status === 'cancelled') {
+      console.warn(`Calendar event for ${input.bookingId} was deleted; re-create it from the admin page.`);
+      return {};
+    }
     const meetLink =
       ev.hangoutLink ??
       ev.conferenceData?.entryPoints?.find((e) => e.entryPointType === 'video')?.uri;

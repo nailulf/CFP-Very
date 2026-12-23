@@ -1,56 +1,81 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
-import { Container } from '@/components/ui/Container';
+import { useRouter } from 'next/navigation';
+import { Check, CircleAlert, Clock, Lock } from 'lucide-react';
 import { useLang } from '@/lib/lang-context';
 import { translations } from '@/lib/translations';
 import { SchedulePicker } from './SchedulePicker';
+import {
+  BookingSteps, Heading, SummaryList, TotalRow,
+  card, outlineButton, payButton, primaryButton, textLink,
+} from './BookingUI';
 import { EMPTY_BOOKING, type BookingForm, type BookingStep } from './lib/types';
+import { parseDraft, readDraft, saveDraft } from './lib/draft';
+import { PAY_NOW_PARAM } from '@/lib/konsultasi-payment-window';
 import { formatIDR } from '@/lib/konsultasi-packages';
 import type { KonsultasiPackageId } from '@/lib/konsultasi-packages';
-import type { PaymentDisplay } from '@/lib/konsultasi-payment';
 import type { PackagePricing } from '@/lib/settings-config';
 
 type Props = {
   enabled: boolean;
   dates: string[];
   slotsByDate: Record<string, string[]>;
-  payment: PaymentDisplay;
+  whatsappUrl: string;
   pricing: PackagePricing;
 };
 
-const STEP_ORDER: BookingStep[] = ['schedule', 'details', 'confirm'];
+const FORM_ID = 'booking-form';
 
-export default function BookingFlow({ enabled, dates, slotsByDate, payment, pricing }: Props) {
+export default function BookingFlow({ enabled, dates, slotsByDate: offered, whatsappUrl, pricing }: Props) {
+  const router = useRouter();
   const { lang } = useLang();
   const t = translations[lang].konsultasi.booking;
   const [step, setStep] = useState<BookingStep>('schedule');
   const [form, setForm] = useState<BookingForm>(EMPTY_BOOKING);
+  const [restored, setRestored] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [bookingId, setBookingId] = useState<string | null>(null);
-  const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showMissing, setShowMissing] = useState(false);
+  // Times refused at submit. The page data is refreshed too, but may briefly lag.
+  const [taken, setTaken] = useState<string[]>([]);
   const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; phone?: boolean }>({});
+  const top = useRef<HTMLDivElement>(null);
 
-  // After booking success: give the customer a beat to see/save the status
-  // link, then forward THIS tab to the status page. Mayar's hosted checkout
-  // cannot redirect back after payment (redirectUrl is unsupported in API v2),
-  // so the status page is the customer's anchor: payment opens in a NEW tab
-  // via a user click (auto window.open would hit popup blockers) and the
-  // status page polls itself to "paid".
+  const slotsByDate = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(offered).map(([d, times]) => [d, times.filter((s) => !taken.includes(`${d} ${s}`))]),
+      ),
+    [offered, taken],
+  );
+
+  // Restore an unfinished booking once, after hydration (the server can't see it).
   useEffect(() => {
-    if (!bookingId) return;
-    const target = `/konsultasi/booking/status/${bookingId}`;
-    const id = setTimeout(() => window.location.assign(target), 3000);
-    return () => clearTimeout(id);
-  }, [bookingId]);
+    const draft = parseDraft(readDraft(), EMPTY_BOOKING, Object.keys(pricing), offered);
+    if (draft) {
+      setForm(draft.form);
+      setStep(draft.step);
+    }
+    setRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (restored && !submitting) saveDraft({ step, form });
+  }, [restored, submitting, step, form]);
 
   const set = (patch: Partial<BookingForm>) => setForm((f) => ({ ...f, ...patch }));
   const touch = (k: 'name' | 'email' | 'phone') => setTouched((prev) => ({ ...prev, [k]: true }));
-  const fmtDate = (iso: string) =>
+  const goTo = (next: BookingStep) => {
+    setError(null);
+    setStep(next);
+    top.current?.scrollIntoView();
+  };
+
+  const fmtDate = (iso: string, size: 'long' | 'short' = 'long') =>
     new Date(`${iso}T00:00:00`).toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      weekday: size, day: 'numeric', month: size, year: size === 'long' ? 'numeric' : undefined,
     });
 
   const pkgPrice = (id: string) => pricing[id as KonsultasiPackageId] ?? null;
@@ -59,124 +84,152 @@ export default function BookingFlow({ enabled, dates, slotsByDate, payment, pric
     return p ? (p.salePrice ?? p.price) : 0;
   };
   const selectedPkg = t.packages.items.find((p) => p.id === form.packageId);
-  const selectedAmount = pkgAmount(form.packageId);
+  const amount = formatIDR(pkgAmount(form.packageId));
 
   if (!enabled) {
     return (
-      <Container>
-        <div className="max-w-xl mx-auto bg-white rounded-2xl border border-[#E0EBF5] p-10 text-center">
-          <h1 className="text-2xl font-extrabold text-[#1A1918] mb-3">{t.closed.title}</h1>
-          <p className="text-[#666666] mb-6">{t.closed.body}</p>
-          <a href={payment.whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full bg-[#f79d35] px-6 py-3 font-semibold text-white">{t.closed.cta}</a>
+      <div className="mx-auto w-full max-w-xl px-5 pb-12">
+        <div className={`${card} text-center`}>
+          <h1 className="text-[24px] font-extrabold text-dark mb-3">{t.closed.title}</h1>
+          <p className="text-[15px] text-muted mb-6">{t.closed.body}</p>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={primaryButton}>{t.closed.cta}</a>
         </div>
-      </Container>
+      </div>
     );
   }
-
-  if (bookingId) {
-    const statusPath = `/konsultasi/booking/status/${bookingId}`;
-    return (
-      <Container>
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-[#E0EBF5] p-8 text-center">
-          <h1 className="text-2xl font-extrabold text-[#1A1918] mb-2">{t.payment.createdTitle}</h1>
-          <p className="text-[13px] text-[#666666] mb-4">
-            {t.success.refId}: <span className="font-mono font-bold text-[#205781]">{bookingId}</span>
-          </p>
-          <p className="text-[#666666] mb-5">
-            {paymentUrl ? t.payment.createdBody : t.payment.noPayUrl}
-          </p>
-
-          <div className="bg-[#F5F8FC] border border-[#E0EBF5] rounded-2xl p-5 mb-6 text-left">
-            <p className="text-[13px] font-semibold text-[#3A5A70] mb-1">{t.payment.saveLink}</p>
-            <Link href={statusPath} className="font-mono text-[13px] text-[#205781] underline break-all">
-              {typeof window !== 'undefined' ? `${window.location.origin}${statusPath}` : statusPath}
-            </Link>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-3">
-            {paymentUrl && (
-              <a
-                href={paymentUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => window.location.assign(statusPath)}
-                className="inline-flex rounded-full bg-[#f79d35] px-7 py-3 font-semibold text-white shadow-[0_8px_20px_rgba(247,157,53,0.35)]"
-              >
-                {t.payment.payNow}
-              </a>
-            )}
-            <Link href={statusPath} className="inline-flex rounded-full border border-[#205781] px-6 py-3 font-semibold text-[#205781]">
-              {t.payment.toStatus}
-            </Link>
-          </div>
-        </div>
-      </Container>
-    );
-  }
-
-  const stepIndex = STEP_ORDER.indexOf(step);
 
   const nameValid = form.name.trim().length >= 2;
-  const emailValid = /.+@.+\..+/.test(form.email);
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
   const phoneValid = form.phone.trim().length >= 1;
-  // Topic is fully optional — no validation.
-  const scheduleValid = Boolean(form.packageId) && Boolean(form.date) && Boolean(form.timeSlot);
-  const detailsValid = nameValid && emailValid && phoneValid;
-
-  const goNext = () => {
-    if (step === 'schedule' && !scheduleValid) return;
-    if (step === 'details' && !detailsValid) {
-      setTouched({ name: true, email: true, phone: true });
-      return;
-    }
-    setStep(STEP_ORDER[stepIndex + 1]);
-  };
+  const missing = [
+    !form.packageId && t.schedule.missingPackage,
+    !form.date && t.schedule.missingDate,
+    !form.timeSlot && t.schedule.missingTime,
+  ].filter(Boolean);
 
   const submit = async () => {
-    setSubmitting(true); setError(null);
+    setSubmitting(true);
+    setError(null);
     try {
       const res = await fetch('/api/konsultasi/book', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, name: form.name.trim(), email: form.email.trim() }),
       });
       const data = await res.json();
-      if (data.code === 'availability_unverified') throw new Error(t.payment.availabilityUnverified);
-      if (!res.ok || !data.success) throw new Error(data.message || 'Gagal');
-      setPaymentUrl(data.paymentUrl ?? null);
-      setBookingId(data.bookingId);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Gagal');
-    } finally { setSubmitting(false); }
+      if (data.code === 'slot_unavailable') {
+        setTaken((prev) => [...prev, `${form.date} ${form.timeSlot}`]);
+        set({ timeSlot: '' });
+        setShowMissing(false);
+        goTo('retime');
+        router.refresh();
+        setSubmitting(false);
+        return;
+      }
+      if (!res.ok || !data.success) {
+        setError(data.code === 'availability_unverified' ? t.payment.availabilityUnverified : t.confirm.error);
+        setSubmitting(false);
+        return;
+      }
+
+      // Keep the customer's details for a possible rebooking, but not this schedule.
+      saveDraft({ step: 'schedule', form: { ...form, date: '', timeSlot: '' } });
+      // The status page takes this page's place and opens the payment on top of
+      // itself, so closing the payment always leaves the customer at their booking.
+      router.replace(`/konsultasi/booking/status/${data.bookingId}?${PAY_NOW_PARAM}=1`);
+    } catch {
+      setError(t.confirm.error);
+      setSubmitting(false);
+    }
   };
 
-  const input = 'h-[48px] w-full bg-[#F5F8FC] border border-[#CBDCEA] rounded-[10px] px-4 outline-none focus:ring-2 focus:ring-[#f79d35]/40 focus:border-[#f79d35]';
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    if (step === 'schedule' || step === 'retime') {
+      if (missing.length > 0) return setShowMissing(true);
+      if (step === 'schedule') return goTo('details');
+      return void submit();
+    }
+    if (step === 'details') {
+      if (nameValid && emailValid && phoneValid) return goTo('confirm');
+      setTouched({ name: true, email: true, phone: true });
+      document.getElementById(!nameValid ? 'booking-name' : !emailValid ? 'booking-email' : 'booking-phone')?.focus();
+      return;
+    }
+    void submit();
+  };
+
+  const input = 'h-[48px] w-full bg-[#F5F8FC] border rounded-[10px] px-4 text-[16px] outline-none focus:ring-2 focus:ring-amber/40 focus:border-amber';
   const label = 'block text-[13px] font-semibold text-[#3A5A70] mb-1.5';
-  const hintText = 'text-[11px] text-[#9BAFC0] mt-1';
-  const errText = 'text-[11px] text-[#8C1C00] mt-1';
+  const field = (
+    key: 'name' | 'email' | 'phone',
+    text: string,
+    valid: boolean,
+    message: string,
+    props: React.InputHTMLAttributes<HTMLInputElement>,
+    hint = '',
+  ) => {
+    const invalid = Boolean(touched[key] && !valid);
+    return (
+      <div>
+        <label className={label} htmlFor={`booking-${key}`}>{text} <span className="text-error">*</span></label>
+        <input
+          id={`booking-${key}`}
+          className={`${input} ${invalid ? 'border-error' : 'border-[#CBDCEA]'}`}
+          value={form[key]}
+          onChange={(e) => set({ [key]: e.target.value })}
+          onBlur={() => touch(key)}
+          aria-invalid={invalid}
+          aria-describedby={`booking-${key}-hint`}
+          {...props}
+        />
+        <p id={`booking-${key}-hint`} className={`mt-1.5 min-h-[18px] text-[13px] leading-[18px] ${invalid ? 'text-error' : 'text-muted'}`}>
+          {invalid ? message : hint}
+        </p>
+      </div>
+    );
+  };
+
+  const scheduleRows: [string, string][] = [
+    [t.confirm.summaryPackage, selectedPkg?.name ?? t.confirm.empty],
+    [t.confirm.summaryDate, form.date ? fmtDate(form.date) : t.confirm.empty],
+    [t.confirm.summaryTime, form.timeSlot ? `${form.timeSlot} WIB` : t.confirm.empty],
+  ];
+  const contactRows: [string, string][] = [
+    [t.confirm.summaryName, form.name],
+    [t.confirm.summaryEmail, form.email],
+    [t.confirm.summaryPhone, form.phone],
+    ...(form.topic.trim() ? [[t.confirm.summaryTopic, form.topic] as [string, string]] : []),
+  ];
+
+  const paying = step === 'confirm' || step === 'retime';
+  const holdNote = (
+    <p className="flex gap-2.5 rounded-2xl bg-warning-bg px-4 py-3.5 text-[14px] text-dark">
+      <Clock className="mt-0.5 h-[18px] w-[18px] shrink-0 text-warning" aria-hidden="true" />{t.confirm.hold}
+    </p>
+  );
+  const picker = (
+    <div className={card}>
+      <SchedulePicker dates={dates} slotsByDate={slotsByDate} date={form.date} timeSlot={form.timeSlot} onChange={set} />
+    </div>
+  );
 
   return (
-    <Container>
-      <div className="max-w-2xl mx-auto">
-        {/* Stepper */}
-        <div className="flex items-center gap-2 mb-8">
-          {STEP_ORDER.map((s, i) => (
-            <div key={s} className={`flex-1 text-center text-[13px] font-semibold rounded-full py-2 ${i === stepIndex ? 'bg-[#205781] text-white' : i < stepIndex ? 'bg-[#4F9DA6] text-white' : 'bg-[#E0EBF5] text-[#666666]'}`}>{t.steps[s]}</div>
-          ))}
-        </div>
+    <div ref={top} className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col px-5 scroll-mt-4">
+      <BookingSteps current={step === 'schedule' ? 'schedule' : 'payment'} />
 
-        {step === 'schedule' && (
-          <div className="flex flex-col gap-6">
-            {/* Package selection */}
-            <div className="bg-white rounded-2xl border border-[#E0EBF5] p-6">
-              <h2 className="font-extrabold text-[#1A1918] text-xl mb-1">{t.packages.label}</h2>
-              <p className="text-[14px] text-[#666666] mb-5">{t.packages.subtitle}</p>
-              {/* Each card spans 5 shared rows (name, price, audience, duration, features)
-                  via subgrid, so every row lines up across cards whatever the copy length. */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-y-3">
+      <form id={FORM_ID} onSubmit={onSubmit} noValidate className="mt-7 flex flex-1 flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-5">
+          {step === 'schedule' && (
+            <>
+              <Heading title={t.packages.label} />
+              {/* From sm up, each card spans 5 shared rows (name, price, audience, duration,
+                  features) via subgrid, so every row lines up whatever the copy length. On a
+                  phone the cards are compact and only the chosen one lists its features. */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-x-4">
                 {t.packages.items.map((p) => {
                   const selected = form.packageId === p.id;
-                  const popular = p.id === 'family';
                   const pr = pkgPrice(p.id);
                   return (
                     <button
@@ -184,26 +237,25 @@ export default function BookingFlow({ enabled, dates, slotsByDate, payment, pric
                       type="button"
                       onClick={() => set({ packageId: p.id })}
                       aria-pressed={selected}
-                      className={`relative text-left rounded-2xl border p-5 grid content-start gap-y-3 sm:row-span-5 sm:grid-rows-subgrid transition ${selected ? 'border-[#205781] ring-2 ring-[#205781]/30 bg-[#F5F8FC]' : 'border-[#E0EBF5] bg-white hover:border-[#CBDCEA]'}`}
+                      className={`relative grid grid-cols-[auto_1fr_auto] content-start gap-x-3 gap-y-2 rounded-2xl border p-4 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-amber sm:row-span-5 sm:grid-cols-1 sm:grid-rows-subgrid sm:gap-y-3 sm:p-5 ${selected ? 'border-primary bg-[#F5F8FC] ring-2 ring-primary/30' : 'border-light-blue bg-white hover:border-[#CBDCEA]'}`}
                     >
-                      {popular && (
-                        <span className="absolute -top-2 right-4 bg-[#f79d35] text-white text-[10px] font-bold uppercase tracking-[0.5px] px-2 py-0.5 rounded-full">{t.packages.popular}</span>
+                      {p.id === 'family' && (
+                        <span className="absolute -top-2.5 right-4 rounded-full bg-amber px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.5px] text-dark">{t.packages.popular}</span>
                       )}
-                      <p className="font-extrabold text-[#1A1918] text-[16px] leading-tight">{p.name}</p>
-                      <p className="self-end -mt-2 text-[20px] leading-tight font-extrabold text-[#205781]">
+                      <span aria-hidden="true" className={`h-5 w-5 rounded-full bg-white sm:hidden ${selected ? 'border-[6px] border-primary' : 'border-2 border-subtle'}`} />
+                      <span className="text-[16px] font-extrabold leading-tight text-dark">{p.name}</span>
+                      <span className="text-right text-[16px] font-extrabold leading-tight text-primary sm:-mt-2 sm:self-end sm:text-left sm:text-[20px]">
                         {pr?.salePrice != null && (
-                          <span className="block text-[14px] font-semibold text-[#9C9B99] line-through">
-                            {formatIDR(pr.price)}
-                          </span>
+                          <span className="block text-[13px] font-semibold text-muted line-through">{formatIDR(pr.price)}</span>
                         )}
                         {formatIDR(pkgAmount(p.id))}
-                      </p>
-                      <p className="text-[12px] text-[#666666] leading-snug">{p.audience}</p>
-                      <p className="font-mono text-[11px] font-bold text-[#4F9DA6] uppercase tracking-[0.5px]">{p.duration}</p>
-                      <ul className="flex flex-col gap-1.5 mt-1 self-start">
+                      </span>
+                      <span className="hidden text-[13px] leading-snug text-muted sm:block">{p.audience}</span>
+                      <span className="col-span-2 col-start-2 font-mono text-[11px] font-bold uppercase tracking-[0.5px] text-primary sm:col-auto">{p.duration}</span>
+                      <ul className={`col-span-3 flex-col gap-1.5 sm:col-auto sm:flex sm:self-start ${selected ? 'flex' : 'hidden'}`}>
                         {p.features.map((f) => (
-                          <li key={f} className="flex items-start gap-2 text-[12px] text-[#666666] leading-snug">
-                            <Check className="w-3.5 h-3.5 text-[#4F9DA6] mt-0.5 shrink-0" />{f}
+                          <li key={f} className="flex items-start gap-2 text-[13px] leading-snug text-muted">
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" aria-hidden="true" />{f}
                           </li>
                         ))}
                       </ul>
@@ -211,104 +263,94 @@ export default function BookingFlow({ enabled, dates, slotsByDate, payment, pric
                   );
                 })}
               </div>
-            </div>
-
-            {/* Date & time */}
-            <div className="bg-white rounded-2xl border border-[#E0EBF5] p-6">
-              <SchedulePicker
-                dates={dates}
-                slotsByDate={slotsByDate}
-                date={form.date}
-                timeSlot={form.timeSlot}
-                onChange={set}
-              />
-            </div>
-
-            {/* Timeline */}
-            <div className="bg-white rounded-2xl border border-[#E0EBF5] p-6">
-              <h2 className="font-extrabold text-[#1A1918] text-xl mb-1">{t.timeline.title}</h2>
-              <p className="text-[14px] text-[#666666] mb-5">{t.timeline.subtitle}</p>
-              <div className="flex flex-col gap-4">
-                {t.timeline.items.map((it) => (
-                  <div key={it.week} className="flex gap-4">
-                    <span className="font-mono text-[11px] font-bold text-[#205781] uppercase w-20 shrink-0 pt-1">{it.week}</span>
-                    <div><p className="font-semibold text-[15px] text-[#1A1918]">{it.title}</p><p className="text-[13px] text-[#666666]">{it.desc}</p></div>
-                  </div>
-                ))}
-              </div>
-              <p className="text-[12px] text-[#9C9B99] mt-4">{t.timeline.note}</p>
-            </div>
-          </div>
-        )}
-
-        {step === 'details' && (
-          <div className="bg-white rounded-2xl border border-[#E0EBF5] p-6 flex flex-col gap-4">
-            <div>
-              <label className={label} htmlFor="booking-name">{t.details.nameLabel} <span className="text-[#8C1C00]">*</span></label>
-              <input id="booking-name" className={`${input} ${touched.name && !nameValid ? 'border-[#8C1C00]' : ''}`} value={form.name} onChange={(e) => set({ name: e.target.value })} onBlur={() => touch('name')} aria-invalid={Boolean(touched.name && !nameValid)} />
-              {touched.name && !nameValid && <p className={errText}>{t.details.errName}</p>}
-            </div>
-            <div>
-              <label className={label} htmlFor="booking-email">{t.details.emailLabel} <span className="text-[#8C1C00]">*</span></label>
-              <input id="booking-email" type="email" className={`${input} ${touched.email && !emailValid ? 'border-[#8C1C00]' : ''}`} value={form.email} onChange={(e) => set({ email: e.target.value })} onBlur={() => touch('email')} aria-invalid={Boolean(touched.email && !emailValid)} />
-              {touched.email && !emailValid
-                ? <p className={errText}>{t.details.errEmail}</p>
-                : <p className={hintText}>{t.details.emailHint}</p>}
-            </div>
-            <div>
-              <label className={label} htmlFor="booking-phone">{t.details.phoneLabel} <span className="text-[#8C1C00]">*</span></label>
-              <input id="booking-phone" className={`${input} ${touched.phone && !phoneValid ? 'border-[#8C1C00]' : ''}`} value={form.phone} onChange={(e) => set({ phone: e.target.value })} onBlur={() => touch('phone')} aria-invalid={Boolean(touched.phone && !phoneValid)} />
-              {touched.phone && !phoneValid && <p className={errText}>{t.details.errPhone}</p>}
-            </div>
-            <div>
-              <label className={label} htmlFor="booking-topic">{t.details.topicLabel} <span className="text-[#9BAFC0] font-normal">({t.details.optional})</span></label>
-              <textarea id="booking-topic" placeholder={t.details.topicHint} className="w-full min-h-[120px] bg-[#F5F8FC] border border-[#CBDCEA] rounded-[10px] p-4 outline-none focus:ring-2 focus:ring-[#f79d35]/40 focus:border-[#f79d35] placeholder:text-[#9BAFC0]" value={form.topic} onChange={(e) => set({ topic: e.target.value })} />
-            </div>
-          </div>
-        )}
-
-        {step === 'confirm' && (
-          <div className="bg-white rounded-2xl border border-[#E0EBF5] p-6">
-            <h2 className="font-extrabold text-[#1A1918] text-xl mb-4">{t.confirm.title}</h2>
-            <dl className="flex flex-col gap-2 text-[14px]">
-              <div className="flex justify-between"><dt className="text-[#666666]">{t.confirm.summaryPackage}</dt><dd className="font-semibold text-[#1A1918]">{selectedPkg?.name}</dd></div>
-              <div className="flex justify-between"><dt className="text-[#666666]">{t.confirm.summaryDate}</dt><dd className="font-semibold text-[#1A1918]">{fmtDate(form.date)}</dd></div>
-              <div className="flex justify-between"><dt className="text-[#666666]">{t.confirm.summaryTime}</dt><dd className="font-semibold text-[#1A1918]">{form.timeSlot} WIB</dd></div>
-              <div className="flex justify-between"><dt className="text-[#666666]">{t.confirm.summaryName}</dt><dd className="font-semibold text-[#1A1918]">{form.name}</dd></div>
-              <div className="flex justify-between gap-6"><dt className="text-[#666666] shrink-0">{t.confirm.summaryTopic}</dt><dd className="text-[#1A1918] text-right">{form.topic}</dd></div>
-            </dl>
-
-            {/* Price breakdown */}
-            <div className="mt-5 pt-4 border-t border-[#E0EBF5]">
-              <p className="font-semibold text-[#1A1918] mb-3">{t.confirm.priceTitle}</p>
-              <div className="flex justify-between text-[14px] mb-2">
-                <span className="text-[#666666]">{selectedPkg?.name}</span>
-                <span className="font-semibold text-[#1A1918]">{formatIDR(selectedAmount)}</span>
-              </div>
-              <div className="flex justify-between text-[15px] pt-3 border-t border-[#E0EBF5]">
-                <span className="font-bold text-[#1A1918]">{t.confirm.total}</span>
-                <span className="font-extrabold text-[#205781]">{formatIDR(selectedAmount)}</span>
-              </div>
-            </div>
-
-            <div className="bg-[#FFF8E1] text-[#D97706] text-[13px] rounded-[10px] px-4 py-3 mt-4">{t.confirm.note}</div>
-
-            {error && <p className="text-[#8C1C00] text-[13px] mt-4">{error}</p>}
-          </div>
-        )}
-
-        {/* Nav */}
-        <div className="flex justify-between mt-6">
-          <button type="button" disabled={stepIndex === 0} onClick={() => setStep(STEP_ORDER[stepIndex - 1])} className="rounded-full border border-[#CBDCEA] px-6 py-3 font-semibold text-[#3A5A70] disabled:opacity-40">{t.back}</button>
-          {step === 'confirm' ? (
-            <button type="button" disabled={submitting} onClick={submit} className="rounded-full bg-[#f79d35] px-7 py-3 font-semibold text-white disabled:opacity-50">{t.confirm.submit}</button>
-          ) : (
-            <button type="button" disabled={step === 'schedule' && !scheduleValid} onClick={goNext} className="rounded-full bg-[#205781] px-7 py-3 font-semibold text-white disabled:opacity-40">{t.next}</button>
+              {picker}
+            </>
           )}
+
+          {step === 'retime' && (
+            <>
+              <p role="alert" className="flex gap-2.5 rounded-2xl bg-error-bg px-4 py-3.5 text-[14px] font-medium text-error">
+                <CircleAlert className="mt-0.5 h-[18px] w-[18px] shrink-0" aria-hidden="true" />{t.retime.alert}
+              </p>
+              <Heading title={t.retime.title} subtitle={t.retime.subtitle} />
+              {picker}
+            </>
+          )}
+
+          {step === 'details' && (
+            <>
+              <Heading title={t.details.title} subtitle={t.details.subtitle} />
+              <div className={`${card} flex flex-col gap-3`}>
+                {field('name', t.details.nameLabel, nameValid, t.details.errName, { autoComplete: 'name' })}
+                {field('email', t.details.emailLabel, emailValid, t.details.errEmail, { type: 'email', autoComplete: 'email' }, t.details.emailHint)}
+                {field('phone', t.details.phoneLabel, phoneValid, t.details.errPhone, { type: 'tel', autoComplete: 'tel' })}
+                <div>
+                  <label className={label} htmlFor="booking-topic">{t.details.topicLabel} <span className="font-normal text-muted">({t.details.optional})</span></label>
+                  <textarea id="booking-topic" maxLength={2000} placeholder={t.details.topicHint} className="min-h-[120px] w-full rounded-[10px] border border-[#CBDCEA] bg-[#F5F8FC] p-4 text-[16px] outline-none placeholder:text-muted focus:border-amber focus:ring-2 focus:ring-amber/40" value={form.topic} onChange={(e) => set({ topic: e.target.value })} />
+                </div>
+              </div>
+            </>
+          )}
+
+          {step === 'confirm' && (
+            <>
+              <Heading title={t.confirm.title} />
+              {([
+                [t.confirm.scheduleTitle, t.confirm.editSchedule, 'schedule', scheduleRows],
+                [t.confirm.contactTitle, t.confirm.editDetails, 'details', contactRows],
+              ] as const).map(([title, edit, target, rows]) => (
+                <section key={target} className={card}>
+                  <div className="mb-3 flex items-center justify-between">
+                    <h2 className="text-[18px] font-semibold text-dark">{title}</h2>
+                    <button type="button" disabled={submitting} aria-label={edit} onClick={() => goTo(target)} className={`${textLink} -my-2`}>{t.confirm.edit}</button>
+                  </div>
+                  <SummaryList rows={[...rows]} />
+                </section>
+              ))}
+              <div className="lg:hidden">{holdNote}</div>
+            </>
+          )}
+
+          <Link href="/konsultasi" className={`${textLink} self-start lg:mb-10`}>&larr; {t.backToInfo}</Link>
         </div>
 
-        <p className="text-center mt-6 text-[13px] text-[#666666]"><Link href="/konsultasi" className="underline">&larr; {translations[lang].konsultasi.hero.title}</Link></p>
-      </div>
-    </Container>
+        {/* Order and action: beside the form on a wide screen, pinned to the bottom on a phone. */}
+        <aside className="sticky bottom-0 z-10 -mx-5 flex flex-col gap-3 border-t border-light-blue bg-white px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-4 lg:top-6 lg:bottom-auto lg:mx-0 lg:mb-10 lg:w-[360px] lg:rounded-2xl lg:border lg:p-6 lg:shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+          <div className="hidden lg:block">
+            <h2 className="mb-4 text-[18px] font-semibold text-dark">{step === 'confirm' ? t.confirm.priceTitle : t.confirm.orderTitle}</h2>
+            <SummaryList rows={step === 'confirm' ? [[selectedPkg?.name ?? '', amount]] : scheduleRows} />
+            {selectedPkg && <TotalRow label={t.confirm.total} amount={amount} />}
+          </div>
+          {step !== 'confirm' && selectedPkg && (
+            <div className="flex items-center justify-between gap-3 lg:hidden">
+              <p className="min-w-0 text-[13px] leading-snug text-muted">
+                {selectedPkg.name}
+                <span className="block">{form.date ? `${fmtDate(form.date, 'short')}${form.timeSlot ? ` · ${form.timeSlot} WIB` : ''}` : t.confirm.empty}</span>
+              </p>
+              <p className="text-[18px] font-extrabold text-primary">{amount}</p>
+            </div>
+          )}
+          {step === 'confirm' && <div className="hidden lg:block">{holdNote}</div>}
+          {showMissing && missing.length > 0 && (step === 'schedule' || step === 'retime') && (
+            <p role="alert" className="text-[14px] font-medium text-error">{t.schedule.missing} {missing.join(', ')}</p>
+          )}
+          {error && <p role="alert" className="text-[14px] font-medium text-error">{error}</p>}
+
+          <div className="flex gap-2.5">
+            {step === 'details' && (
+              <button type="button" onClick={() => goTo('schedule')} className={outlineButton}>{t.back}</button>
+            )}
+            <button type="submit" disabled={submitting} className={`${paying ? payButton : primaryButton} flex-1`}>
+              {submitting ? t.confirm.submitting : paying ? `${t.confirm.pay} ${amount}` : step === 'details' ? t.review : t.next}
+            </button>
+          </div>
+          {paying && (
+            <p className="flex items-center justify-center gap-1.5 text-[13px] text-muted">
+              <Lock className="h-4 w-4" aria-hidden="true" />{t.confirm.secure}
+            </p>
+          )}
+        </aside>
+      </form>
+    </div>
   );
 }

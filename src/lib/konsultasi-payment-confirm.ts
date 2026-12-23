@@ -1,6 +1,6 @@
 // src/lib/konsultasi-payment-confirm.ts
 import 'server-only';
-import { createInvoice, getInvoice, invoiceUrl, isMayarConfigured } from './mayar';
+import { createInvoice, getInvoice, invoiceUrl, isInvoicePaid, isMayarConfigured } from './mayar';
 import {
   claimConfirmationEmail,
   getBookingById,
@@ -78,6 +78,8 @@ async function ensureCalendarEvent(
   try {
     const config = await getAvailabilityConfig();
     event = await createBookingEvent({
+      bookingId: b.id,
+      recreate: force,
       date: b.date,
       time: b.time,
       durationMinutes: config.slotMinutes,
@@ -205,7 +207,7 @@ export async function confirmPayment(bookingId: string): Promise<boolean> {
   if (!CONFIRMABLE_STATUSES.has(b.paymentStatus)) return false;
   if (!b.invoiceId) return false;
   const invoice = await getInvoice(b.invoiceId);
-  if (invoice.status !== 'paid') return false;
+  if (!(await isInvoicePaid(invoice))) return false;
   await markPaid(bookingId, 'mayar');
   await fulfillPaidBooking(b, siteOrigin());
   return true;
@@ -268,6 +270,8 @@ export type BookingStatusResult = {
   date: string | null;
   time: string | null;
   amount: string;
+  /** ISO time the payment window closes; null when it can't be worked out. */
+  deadline: string | null;
 };
 
 /**
@@ -291,7 +295,10 @@ export async function reconcileBookingStatus(
     date: b.date,
     time: b.time,
     amount: b.amount,
+    deadline: paymentDeadline(b.createdAt, b.date, b.time)?.toISOString() ?? null,
   });
+  // The link saved at booking time keeps "pay" available through a Mayar hiccup.
+  const savedUrl = invoiceUrl({ id: b.invoiceId, link: b.paymentLink });
 
   if (b.paymentStatus === 'paid') {
     // Retry the calendar event while column O is still empty.
@@ -353,7 +360,7 @@ export async function reconcileBookingStatus(
   // Reconcile against Mayar (covers a missed webhook).
   try {
     const invoice = await getInvoice(b.invoiceId);
-    if (invoice.status === 'paid') {
+    if (await isInvoicePaid(invoice)) {
       await markPaid(bookingId, 'mayar');
       const meetLink = await fulfillPaidBooking(b, siteOrigin(origin));
       return { ...result('paid'), meetLink };
@@ -362,10 +369,10 @@ export async function reconcileBookingStatus(
       await updateBookingStatus(bookingId, 'expired');
       return result('expired');
     }
-    return result('pending_payment', invoiceUrl(invoice));
+    return result('pending_payment', invoiceUrl(invoice) ?? savedUrl);
   } catch (error) {
     // Mayar down — stay pending; the page polls again shortly.
     console.error(`reconcileBookingStatus: reconcile failed for ${bookingId}`, error);
-    return result('pending_payment');
+    return result('pending_payment', savedUrl);
   }
 }
