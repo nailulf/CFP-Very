@@ -12,8 +12,8 @@ import { translations } from '@/lib/translations';
  * "Klien": Bank Indonesia is a former employer, and calling it a client
  * would be a different — and inaccurate — claim.
  *
- * The two lockups have very different proportions (Pinhome is a ~1:1
- * stacked mark, Bank Indonesia a 3.16:1 horizontal lockup), so they are
+ * The lockups have very different proportions (Pinhome and Indolab Utama are
+ * stacked marks, Bank Indonesia a 3.16:1 horizontal lockup), so they are
  * balanced by eye per logo rather than forced to a single height — equal
  * heights would leave Bank Indonesia's wordmark tiny next to Pinhome's.
  */
@@ -31,6 +31,13 @@ const CLIENTS = [
     width: 2201,
     height: 697,
     className: 'h-[38px] w-auto',
+  },
+  {
+    name: 'Indolab Utama',
+    src: '/images/logo-indolab-utama.png',
+    width: 336,
+    height: 282,
+    className: 'h-[52px] w-auto',
   },
 ];
 

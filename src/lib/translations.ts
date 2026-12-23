@@ -27,7 +27,7 @@ export const translations = {
         ctaSecondary: 'Lihat Layanan',
         stats: [
           { value: '50+', label: 'Klien didampingi' },
-          { value: '2', label: 'Klien korporat' },
+          { value: '3', label: 'Klien korporat' },
           { value: '64K+', label: 'Pengikut Instagram' },
         ],
         credential: {
@@ -646,7 +646,7 @@ export const translations = {
         ctaSecondary: 'See Services',
         stats: [
           { value: '50+', label: 'Clients guided' },
-          { value: '2', label: 'Corporate clients' },
+          { value: '3', label: 'Corporate clients' },
           { value: '64K+', label: 'Instagram followers' },
         ],
         credential: {
