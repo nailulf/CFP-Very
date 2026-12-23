@@ -30,16 +30,18 @@ export const HomeHero: React.FC = () => {
       }}
     >
       <div className="mx-auto w-full max-w-screen-xl px-5 sm:px-10 lg:px-20 pt-10 lg:pt-16">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_0.86fr] gap-10 lg:gap-10 items-end">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_0.86fr] gap-10 items-end">
+          {/* Two columns from md, not lg: phones showing the "desktop site" use a
+              980px viewport, where one column blew the portrait up to full width. */}
           {/* Copy */}
-          <div className="flex flex-col items-start gap-6 pb-10 lg:pb-24">
+          <div className="flex flex-col items-start gap-6 pb-10 md:pb-16 lg:pb-24">
             {/* <p className="font-mono text-[11px] font-bold uppercase tracking-[1.8px] text-primary leading-[1.7]">
               {t.kicker[0]}
               <br />
               {t.kicker[1]}
             </p> */}
 
-            <h1 className="text-[33px] sm:text-[40px] lg:text-[46px] font-extrabold leading-[1.1] tracking-[-1.3px] text-navy">
+            <h1 className="text-[33px] sm:text-[40px] md:text-[33px] min-[56rem]:text-[40px] lg:text-[46px] font-extrabold leading-[1.1] tracking-[-1.3px] text-navy">
               {t.headline[0]}
               <br />
               {t.headline[1]}
@@ -140,12 +142,12 @@ export const HomeHero: React.FC = () => {
                 alt={t.credential.name}
                 fill
                 priority
-                sizes="(max-width: 1024px) 100vw, 480px"
+                sizes="(max-width: 767px) 100vw, 480px"
                 className="object-cover object-bottom"
               />
             </div>
 
-            <div className="relative lg:absolute lg:right-[-8px] lg:bottom-[118px] z-[3] -mt-10 lg:mt-0 max-w-none lg:max-w-[250px] rounded-[18px] bg-white/92 backdrop-blur-[10px] px-[19px] py-[15px] shadow-[0_2px_4px_rgba(21,58,86,0.04),0_18px_44px_rgba(21,58,86,0.09)]">
+            <div className="relative md:absolute md:right-[-8px] md:bottom-10 lg:bottom-[118px] z-[3] -mt-10 md:mt-0 max-w-none md:max-w-[250px] rounded-[18px] bg-white/92 backdrop-blur-[10px] px-[19px] py-[15px] shadow-[0_2px_4px_rgba(21,58,86,0.04),0_18px_44px_rgba(21,58,86,0.09)]">
               <p className="text-[15.5px] font-extrabold tracking-[-0.3px] text-navy">
                 {t.credential.name}
               </p>

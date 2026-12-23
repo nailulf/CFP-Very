@@ -44,6 +44,13 @@
   --color-error: #8C1C00;
   --color-info-bg: #DFDFE6;
   --color-info: #000066;
+
+  /* Endless logo strip: the track holds two copies, so -50% is one full loop. */
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
 }
 
 @layer base {
