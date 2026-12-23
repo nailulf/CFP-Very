@@ -1,7 +1,7 @@
 import 'server-only';
 import { readFile } from 'node:fs/promises';
 import {
-  AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, HeadingLevel, ImageRun,
+  AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, Header, HeadingLevel, ImageRun,
   LevelFormat, LineRuleType, Packer, PageNumber, Paragraph, Table, TableCell, TableLayoutType, TableRow,
   TabStopType, TextRun, VerticalAlign, WidthType,
   type IParagraphOptions, type IRunOptions,
@@ -14,6 +14,9 @@ import type { QuotationData } from './schema';
 
 const CM = 567; // twips
 const PAGE_WIDTH = 17 * CM;
+const SIDE_MARGIN = 1134;
+/** How far the coloured header band extends past the text on each side. */
+const BAND_MARGIN = SIDE_MARGIN + 120;
 const LABEL_WIDTH = Math.round(4.2 * CM);
 const hex = (color: string) => color.slice(1);
 const NAVY = hex(COLORS.navy);
@@ -65,8 +68,13 @@ const none = { style: BorderStyle.NONE, size: 0, color: 'auto' };
 const borders = (b: typeof edge | typeof none) =>
   ({ top: b, bottom: b, left: b, right: b, insideHorizontal: b, insideVertical: b });
 
-function makeTable(widths: number[], rows: TableRow[], bordered = true) {
+function makeTable(
+  widths: number[],
+  rows: TableRow[],
+  { bordered = true, indent }: { bordered?: boolean; indent?: number } = {},
+) {
   return new Table({
+    indent: indent === undefined ? undefined : { size: indent, type: WidthType.DXA },
     width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA },
     columnWidths: widths,
     layout: TableLayoutType.FIXED,
@@ -79,14 +87,18 @@ function makeTable(widths: number[], rows: TableRow[], bordered = true) {
 function cell(
   width: number,
   children: Paragraph[],
-  { fill, span, valign = 'center', border }:
-  { fill?: string; span?: number; valign?: 'top' | 'center'; border?: string } = {},
+  { fill, span, valign = 'center', border, margins }:
+  {
+    fill?: string; span?: number; valign?: 'top' | 'center'; border?: string;
+    margins?: { top: number; bottom: number; left: number; right: number };
+  } = {},
 ) {
   const line = border ? { style: BorderStyle.SINGLE, size: 4, color: border } : undefined;
   return new TableCell({
     width: { size: width, type: WidthType.DXA },
     columnSpan: span,
     shading: fill ? { fill, color: 'auto', type: 'clear' } : undefined,
+    margins,
     borders: line && { top: line, bottom: line, left: line, right: line },
     verticalAlign: valign === 'top' ? VerticalAlign.TOP : VerticalAlign.CENTER,
     children,
@@ -172,8 +184,42 @@ export async function renderQuotationDocx(data: QuotationData): Promise<Buffer> 
   const logo = await readFile(LOGO_PATH);
   const right = { alignment: AlignmentType.RIGHT };
   const white = { size: 20, color: WHITE };
-  const headWidths = [1.8, 8.2, 7].map((w) => Math.round(w * CM));
   const half = Math.round(PAGE_WIDTH / 2);
+
+  // The band overshoots both page edges slightly so no white sliver can show.
+  const bandWidths = [BAND_MARGIN + Math.round(1.8 * CM), Math.round(8.2 * CM), BAND_MARGIN + Math.round(7 * CM)];
+  const bandPadding = { top: 320, bottom: 320 };
+  const band = makeTable(bandWidths, [new TableRow({
+    children: [
+      cell(bandWidths[0], [new Paragraph({
+        children: [new ImageRun({
+          type: 'png',
+          data: logo,
+          transformation: { width: Math.round(51 * LOGO_RATIO), height: 51 },
+          altText: { name: 'Logo', title: 'Logo', description: 'Logo TemanTumbuh' },
+        })],
+      })], { fill: NAVY, border: NAVY, margins: { ...bandPadding, left: BAND_MARGIN, right: 0 } }),
+      cell(bandWidths[1], [
+        para(BRAND.name, { size: 34, bold: true, color: WHITE }),
+        para(BRAND.tagline, { size: SMALL, color: hex(COLORS.mint) }),
+      ], { fill: NAVY, border: NAVY }),
+      cell(bandWidths[2], [
+        para(BRAND.website, white, right),
+        para(BRAND.email, white, right),
+        para(BRAND.instagram, white, right),
+      ], { fill: NAVY, border: NAVY, margins: { ...bandPadding, left: 0, right: BAND_MARGIN } }),
+    ],
+  })], { bordered: false, indent: -BAND_MARGIN });
+
+  const footer = new Footer({
+    children: [new Paragraph({
+      tabStops: [{ type: TabStopType.RIGHT, position: PAGE_WIDTH }],
+      children: [
+        new TextRun({ text: `${BRAND.footer}  ·  ${doc.number}\t`, size: 18, color: MUTED }),
+        new TextRun({ children: [PageNumber.CURRENT], size: 18, color: MUTED }),
+      ],
+    })],
+  });
 
   const file = new Document({
     title: `Quotation ${doc.number} — ${doc.company}`,
@@ -210,43 +256,14 @@ export async function renderQuotationDocx(data: QuotationData): Promise<Buffer> 
       properties: {
         page: {
           size: { width: 11906, height: 16838 },
-          margin: { top: 1020, bottom: 1020, left: 1134, right: 1134, footer: 510 },
+          margin: { top: 1020, bottom: 1020, left: SIDE_MARGIN, right: SIDE_MARGIN, header: 0, footer: 510 },
         },
+        titlePage: true,
       },
-      footers: {
-        default: new Footer({
-          children: [new Paragraph({
-            tabStops: [{ type: TabStopType.RIGHT, position: PAGE_WIDTH }],
-            children: [
-              new TextRun({ text: `${BRAND.footer}  ·  ${doc.number}\t`, size: 18, color: MUTED }),
-              new TextRun({ children: [PageNumber.CURRENT], size: 18, color: MUTED }),
-            ],
-          })],
-        }),
-      },
+      // Word only lets content bleed off the paper reliably from the page header.
+      headers: { first: new Header({ children: [band, para('', { size: 2 })] }) },
+      footers: { default: footer, first: footer },
       children: [
-        makeTable(headWidths, [new TableRow({
-          children: [
-            cell(headWidths[0], [new Paragraph({
-              alignment: AlignmentType.CENTER,
-              children: [new ImageRun({
-                type: 'png',
-                data: logo,
-                transformation: { width: Math.round(51 * LOGO_RATIO), height: 51 },
-                altText: { name: 'Logo', title: 'Logo', description: 'Logo TemanTumbuh' },
-              })],
-            })], { fill: NAVY, border: NAVY }),
-            cell(headWidths[1], [
-              para(BRAND.name, { size: 34, bold: true, color: WHITE }),
-              para(BRAND.tagline, { size: SMALL, color: hex(COLORS.mint) }),
-            ], { fill: NAVY, border: NAVY }),
-            cell(headWidths[2], [
-              para(BRAND.website, white, right),
-              para(BRAND.email, white, right),
-              para(BRAND.instagram, white, right),
-            ], { fill: NAVY, border: NAVY }),
-          ],
-        })], false),
         new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun('QUOTATION')] }),
         para(doc.subtitle, { size: 24, color: MUTED }, { spacing: { after: 160 } }),
         infoTable(doc.meta.rows),
@@ -277,7 +294,7 @@ export async function renderQuotationDocx(data: QuotationData): Promise<Buffer> 
               para(BRAND.signerRole, { size: SMALL }),
             ], { valign: 'top' }),
           ],
-        })], false),
+        })], { bordered: false }),
       ],
     }],
   });

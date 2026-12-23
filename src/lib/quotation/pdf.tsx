@@ -36,9 +36,11 @@ const s = StyleSheet.create({
   },
   header: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.navy,
-    paddingVertical: 6, paddingHorizontal: 10,
+    // Cancels the page padding so the band reaches the paper's edges.
+    marginTop: -1.8 * CM, marginHorizontal: -2 * CM,
+    paddingVertical: 18, paddingHorizontal: 2 * CM,
   },
-  title: { fontSize: 24, fontWeight: 'bold', color: COLORS.navy, marginTop: 12 },
+  title: { fontSize: 24, fontWeight: 'bold', color: COLORS.navy, marginTop: 16 },
   subtitle: { fontSize: 12, color: COLORS.muted, marginBottom: 8 },
   heading: { fontSize: 13, fontWeight: 'bold', color: COLORS.navy, marginTop: 14, marginBottom: 6 },
   subheading: { fontWeight: 'bold', marginTop: 8, marginBottom: 3 },

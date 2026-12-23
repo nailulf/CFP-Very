@@ -210,7 +210,7 @@ export function QuotationEditor({
         )}
       </div>
 
-      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2 lg:items-start">
+      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start xl:grid-cols-[minmax(0,1fr)_460px]">
         <div className="min-w-0 space-y-5">
           {(errors.length > 0 || warnings.length > 0) && (
             <div className="rounded-2xl bg-[#FFF8E1] px-5 py-4 text-sm text-[#1A1918]">
@@ -298,9 +298,9 @@ export function QuotationEditor({
                     <textarea
                       aria-label={`Agenda baris ${i + 1}`}
                       value={row.agenda}
-                      rows={Math.ceil(row.agenda.length / 34) || 1}
+                      rows={1}
                       onChange={(e) => setRow('rundown', i, { agenda: e.target.value.replace(/\n/g, ' ') })}
-                      className={`${areaClass} resize-none min-w-0 basis-full sm:flex-1 sm:basis-0`}
+                      className={`${areaClass} field-sizing-content resize-none min-w-0 basis-full sm:flex-1 sm:basis-0`}
                     />
                     <div className="w-[72px] shrink-0">
                       <NumberInput label={`Durasi baris ${i + 1} (menit)`} value={row.minutes} max={1440} onChange={(minutes) => setRow('rundown', i, { minutes })} />
@@ -413,7 +413,7 @@ export function QuotationEditor({
             {data.profile.map((row, i) => (
               <div key={i} className="flex flex-wrap items-start gap-2 sm:flex-nowrap">
                 <input aria-label={`Judul profil ${i + 1}`} value={row.label} onChange={(e) => setRow('profile', i, { label: e.target.value })} className={`${inputClass} sm:w-40 sm:shrink-0`} />
-                <textarea aria-label={`Isi profil ${i + 1}`} value={row.value} rows={Math.ceil(row.value.length / 45) || 1} onChange={(e) => setRow('profile', i, { value: e.target.value })} className={`${areaClass} min-w-0 flex-1`} />
+                <textarea aria-label={`Isi profil ${i + 1}`} value={row.value} rows={1} onChange={(e) => setRow('profile', i, { value: e.target.value })} className={`${areaClass} field-sizing-content min-w-0 flex-1`} />
                 <button type="button" aria-label={`Hapus profil ${i + 1}`} onClick={() => removeRow('profile', i)} className={iconButton}><Trash2 size={16} /></button>
               </div>
             ))}
@@ -446,7 +446,7 @@ export function QuotationEditor({
           </details>
         </div>
 
-        <section aria-label="Pratinjau" className="min-w-0 lg:sticky lg:top-[120px]">
+        <section aria-label="Pratinjau" className={`min-w-0 lg:sticky ${message ? 'lg:top-[120px]' : 'lg:top-[84px]'}`}>
           <p className="mb-2 text-[13px] text-[#666666]">Pratinjau. Pembagian halaman terlihat di file unduhan.</p>
           <div className="overflow-auto rounded-2xl border border-[#E0EBF5] shadow-[0_2px_8px_rgba(0,0,0,0.04)] lg:max-h-[calc(100vh-160px)]">
             <QuotationPreview data={data} />
