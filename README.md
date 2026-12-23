@@ -1,6 +1,6 @@
 # Aditya Very Cleverina - Certified Financial Planner
 
-Professional landing page for Aditya Very Cleverina, a Certified Financial Planner (CFP®). This project is built with Next.js 14, Tailwind CSS, and Supabase.
+Professional landing page for Aditya Very Cleverina, a Certified Financial Planner (CFP®). This project is built with Next.js 16, Tailwind CSS, Google Sheets, and Supabase.
 
 ## Features
 
@@ -13,12 +13,13 @@ Professional landing page for Aditya Very Cleverina, a Certified Financial Plann
 
 ## Tech Stack
 
-- **Framework**: Next.js 14 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **Icons**: Lucide React
 - **Animations**: Framer Motion
-- **Backend**: Supabase
+- **Backend**: Google Sheets (bookings, invoices, settings) and Supabase (contact messages, newsletter)
+- **Payments**: Mayar — see [docs/mayar-setup.md](docs/mayar-setup.md)
 - **Deployment**: Vercel
 
 ## Getting Started
