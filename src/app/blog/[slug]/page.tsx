@@ -7,6 +7,7 @@ import { reader, CATEGORY_LABELS, formatDate } from '@/lib/keystatic'
 import { renderMarkdoc } from '@/lib/markdoc-render'
 import { DEFAULT_SHARE_IMAGE } from '@/lib/page-metadata'
 import { SITE_NAME } from '@/lib/structured-data'
+import { blogPostStructuredData } from '@/lib/blog-structured-data'
 
 // Pre-render all published posts at build time.
 // Slugs not in generateStaticParams return 404 immediately (no dynamic fallback).
@@ -85,8 +86,26 @@ export default async function BlogPostPage({
     photo: authorData?.photo ? `/images/${authorData.photo}` : '/images/hero.png',
   }
 
+  const structuredData = blogPostStructuredData({
+    slug,
+    title: post.title,
+    description: post.excerpt,
+    publishedAt: post.publishedAt,
+    author: post.author,
+    image: post.coverImage ?? DEFAULT_SHARE_IMAGE.url,
+    section: categoryLabel,
+    tags,
+    content: node,
+  })
+
   return (
     <div className="pt-32 pb-20" style={{ background: '#F0F7FA' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+        }}
+      />
       <Container className="max-w-4xl">
         <Link
           href="/blog"

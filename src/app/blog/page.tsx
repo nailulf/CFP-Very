@@ -19,6 +19,8 @@ export default async function BlogPage() {
 
   const posts: BlogPost[] = entries
     .filter(entry => entry.entry.published)
+    // Sort on the ISO date, before it is formatted for display.
+    .sort((a, b) => (b.entry.publishedAt ?? '').localeCompare(a.entry.publishedAt ?? ''))
     .map(entry => ({
       slug: entry.slug,
       title: entry.entry.title,
@@ -30,7 +32,6 @@ export default async function BlogPage() {
       coverImage: entry.entry.coverImage ?? null,
       tags: entry.entry.tags ? [...entry.entry.tags] : [],
     }))
-    .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1))
 
   return <BlogListClient posts={posts} />
 }

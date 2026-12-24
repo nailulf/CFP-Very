@@ -3,8 +3,8 @@
 export const SITE_URL = 'https://www.temantumbuh.com';
 export const SITE_NAME = 'Teman Tumbuh';
 
-const ORGANIZATION_ID = `${SITE_URL}/#organization`;
-const PLANNER_ID = `${SITE_URL}/#aditya-very-cleverina`;
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const PLANNER_ID = `${SITE_URL}/#aditya-very-cleverina`;
 const INSTAGRAM_URL = 'https://www.instagram.com/verycleverina/';
 
 export const homeStructuredData = {
