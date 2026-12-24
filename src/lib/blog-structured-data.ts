@@ -39,11 +39,20 @@ export function extractFaq(root: Node): { question: string; answer: string }[] {
     .filter(({ answer }) => answer);
 }
 
+/**
+ * The "last updated" date to show, or null when it is empty or not later than
+ * the publish date. Both are ISO dates, which compare correctly as text.
+ */
+export function revisionDate(publishedAt: string | null, updatedAt: string | null): string | null {
+  return updatedAt && updatedAt > (publishedAt ?? '') ? updatedAt : null;
+}
+
 export function blogPostStructuredData({
   slug,
   title,
   description,
   publishedAt,
+  updatedAt,
   author,
   image,
   section,
@@ -54,6 +63,7 @@ export function blogPostStructuredData({
   title: string;
   description: string;
   publishedAt: string | null;
+  updatedAt: string | null;
   author: string;
   image: string;
   section: string;
@@ -74,6 +84,7 @@ export function blogPostStructuredData({
         description,
         image: new URL(image, SITE_URL).href,
         ...(publishedAt && { datePublished: publishedAt }),
+        ...(updatedAt && { dateModified: updatedAt }),
         inLanguage: 'id-ID',
         articleSection: section,
         ...(tags.length > 0 && { keywords: tags.join(', ') }),
@@ -82,6 +93,15 @@ export function blogPostStructuredData({
             ? { '@type': 'Person', '@id': PLANNER_ID, name: author, url: `${SITE_URL}/` }
             : { '@type': 'Person', name: author },
         publisher: { '@type': 'Organization', '@id': ORGANIZATION_ID, name: 'Teman Tumbuh' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          { name: 'Beranda', item: `${SITE_URL}/` },
+          { name: 'Blog', item: `${SITE_URL}/blog` },
+          { name: title, item: url },
+        ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
       },
       ...(faq.length > 0
         ? [

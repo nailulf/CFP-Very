@@ -12,6 +12,8 @@ export type BlogPost = {
   title: string
   excerpt: string
   publishedAt: string
+  /** ISO date, for the <time> element. */
+  publishedOn?: string
   author: string
   category: string
   categoryLabel: string
@@ -97,7 +99,7 @@ export default function BlogListClient({ posts }: { posts: BlogPost[] }) {
 
                 <div className="p-7 flex flex-col flex-grow">
                   <div className="text-xs text-[#9BAFC0] mb-3 font-mono">
-                    {post.publishedAt} · {post.author}
+                    <time dateTime={post.publishedOn}>{post.publishedAt}</time> · {post.author}
                   </div>
                   <h3 className="text-lg font-semibold text-[#153A56] mb-3 group-hover:text-[#205781] transition-colors line-clamp-2">
                     {post.title}
