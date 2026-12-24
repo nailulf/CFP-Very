@@ -402,9 +402,9 @@ export const translations = {
           showDetails: 'Lihat isi paket',
           hideDetails: 'Tutup isi paket',
           items: [
-            { id: 'starter', name: 'Paket Starter', audience: 'Untuk fresh graduate atau kamu yang masih single', duration: '2 sesi (discovery & rekomendasi)', features: ['Budgeting & rencana arus kas', 'Rencana dana darurat', 'Strategi investasi dasar', 'Financial check-up dasar'] },
-            { id: 'family', name: 'Paket Family', audience: 'Untuk pasangan atau keluarga muda', duration: 'Proses 2–3 minggu', features: ['Cash flow & financial check-up keluarga', 'Perencanaan dana pendidikan anak', 'Dana darurat & strategi asuransi', 'Strategi investasi keluarga'] },
-            { id: 'comprehensive', name: 'Paket Comprehensive', audience: 'Untuk kamu yang sudah mapan atau punya situasi keuangan kompleks', duration: 'Proses ± 1 bulan', features: ['Financial plan lengkap (6 pos)', 'Strategi pajak & pensiun', 'Estate planning (rencana waris)', 'Review portofolio investasi menyeluruh'] },
+            { id: 'starter', name: 'Paket Starter', audience: 'Untuk fresh graduate atau kamu yang masih single', features: ['Budgeting & rencana arus kas', 'Rencana dana darurat', 'Strategi investasi dasar', 'Financial check-up dasar'] },
+            { id: 'family', name: 'Paket Family', audience: 'Untuk pasangan atau keluarga muda', features: ['Cash flow & financial check-up keluarga', 'Perencanaan dana pendidikan anak', 'Dana darurat & strategi asuransi', 'Strategi investasi keluarga'] },
+            { id: 'comprehensive', name: 'Paket Comprehensive', audience: 'Untuk kamu yang sudah mapan atau punya situasi keuangan kompleks', features: ['Financial plan lengkap (6 pos)', 'Strategi pajak & pensiun', 'Estate planning (rencana waris)', 'Review portofolio investasi menyeluruh'] },
           ],
         },
         closed: {
@@ -1063,9 +1063,9 @@ export const translations = {
           showDetails: 'See what’s included',
           hideDetails: 'Hide what’s included',
           items: [
-            { id: 'starter', name: 'Starter Package', audience: 'For fresh graduates or if you’re still single', duration: '2 sessions (discovery & recommendation)', features: ['Budgeting & cash flow plan', 'Emergency fund plan', 'Basic investment strategy', 'Basic financial check-up'] },
-            { id: 'family', name: 'Family Package', audience: 'For couples or young families', duration: '2–3 week process', features: ['Family cash flow & financial check-up', 'Children’s education fund planning', 'Emergency fund & insurance strategy', 'Family investment strategy'] },
-            { id: 'comprehensive', name: 'Comprehensive Package', audience: 'For those who are established or have a complex financial situation', duration: '± 1 month process', features: ['Complete financial plan (6 areas)', 'Tax & retirement strategy', 'Estate planning', 'Full investment portfolio review'] },
+            { id: 'starter', name: 'Starter Package', audience: 'For fresh graduates or if you’re still single', features: ['Budgeting & cash flow plan', 'Emergency fund plan', 'Basic investment strategy', 'Basic financial check-up'] },
+            { id: 'family', name: 'Family Package', audience: 'For couples or young families', features: ['Family cash flow & financial check-up', 'Children’s education fund planning', 'Emergency fund & insurance strategy', 'Family investment strategy'] },
+            { id: 'comprehensive', name: 'Comprehensive Package', audience: 'For those who are established or have a complex financial situation', features: ['Complete financial plan (6 areas)', 'Tax & retirement strategy', 'Estate planning', 'Full investment portfolio review'] },
           ],
         },
         closed: {

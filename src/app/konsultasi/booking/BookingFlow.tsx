@@ -226,7 +226,7 @@ export default function BookingFlow({ enabled, dates, slotsByDate: offered, what
           {step === 'schedule' && (
             <>
               <Heading title={t.packages.label} />
-              {/* From sm up, each card spans 5 shared rows (name, price, audience, duration,
+              {/* From sm up, each card spans 4 shared rows (name, price, audience,
                   features) via subgrid, so every row lines up whatever the copy length. On a
                   phone the list folds away behind its own toggle. The name button's
                   ::after covers the card, so tapping anywhere else chooses the package. */}
@@ -239,7 +239,7 @@ export default function BookingFlow({ enabled, dates, slotsByDate: offered, what
                   return (
                     <div
                       key={p.id}
-                      className={`relative grid grid-cols-[auto_1fr_auto] content-start gap-x-3 gap-y-2 rounded-2xl border p-4 text-left transition has-[[aria-pressed]:focus-visible]:ring-2 has-[[aria-pressed]:focus-visible]:ring-amber sm:row-span-5 sm:grid-cols-1 sm:grid-rows-subgrid sm:gap-y-3 sm:p-5 ${selected ? 'border-primary bg-[#F5F8FC] ring-2 ring-primary/30' : 'border-light-blue bg-white hover:border-[#CBDCEA]'}`}
+                      className={`relative grid grid-cols-[auto_1fr_auto] content-start gap-x-3 gap-y-2 rounded-2xl border p-4 text-left transition has-[[aria-pressed]:focus-visible]:ring-2 has-[[aria-pressed]:focus-visible]:ring-amber sm:row-span-4 sm:grid-cols-1 sm:grid-rows-subgrid sm:gap-y-3 sm:p-5 ${selected ? 'border-primary bg-[#F5F8FC] ring-2 ring-primary/30' : 'border-light-blue bg-white hover:border-[#CBDCEA]'}`}
                     >
                       {p.id === 'family' && (
                         <span className="absolute -top-2.5 right-4 rounded-full bg-amber px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.5px] text-dark">{t.packages.popular}</span>
@@ -264,7 +264,6 @@ export default function BookingFlow({ enabled, dates, slotsByDate: offered, what
                         {formatIDR(pkgAmount(p.id))}
                       </span>
                       <span id={`package-about-${p.id}`} className="col-span-2 col-start-2 text-[13px] leading-snug text-muted sm:col-auto">{p.audience}</span>
-                      <span className="col-span-2 col-start-2 font-mono text-[11px] font-bold uppercase tracking-[0.5px] text-primary sm:col-auto">{p.duration}</span>
                       <button
                         type="button"
                         onClick={() => setOpenPackages((ids) => (open ? ids.filter((id) => id !== p.id) : [...ids, p.id]))}
