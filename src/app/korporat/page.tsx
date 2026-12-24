@@ -9,7 +9,9 @@ import { KorporatGallery } from '@/components/sections/korporat/KorporatGallery'
 import { KorporatTestimonials } from '@/components/sections/korporat/KorporatTestimonials';
 import { KorporatFAQ } from '@/components/sections/korporat/KorporatFAQ';
 import { KorporatFinalCTA } from '@/components/sections/korporat/KorporatFinalCTA';
+import { JsonLd } from '@/components/JsonLd';
 import { pageMetadata } from '@/lib/page-metadata';
+import { corporateTrainingStructuredData } from '@/lib/structured-data';
 
 export const metadata: Metadata = pageMetadata({
   path: '/korporat',
@@ -22,6 +24,7 @@ export const metadata: Metadata = pageMetadata({
 export default function KorporatPage() {
   return (
     <main>
+      <JsonLd data={corporateTrainingStructuredData} />
       <KorporatHero />
       <MengapaFinancialWellness />
       <TopikProgram />

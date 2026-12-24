@@ -12,6 +12,8 @@ vi.mock('./google-sheets', () => ({
   ensureSheetTab: (...a: unknown[]) => ensureSheetTab(...a),
 }));
 
+vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
+
 import { DEFAULT_PRICING } from './settings-config';
 
 // Imported dynamically inside tests so the module-level cache resets per test via vi.resetModules.
@@ -31,6 +33,19 @@ describe('settings-store', () => {
     readSheetValues.mockRejectedValue(new Error('tab missing'));
     const store = await freshStore();
     expect(await store.getPackagePricing()).toEqual(DEFAULT_PRICING);
+  });
+
+  it('publishes no prices, instead of defaults, when the Sheet read throws', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    readSheetValues.mockRejectedValue(new Error('quota'));
+    const store = await freshStore();
+    expect(await store.getPublishedPackagePricing()).toBeNull();
+  });
+
+  it('publishes default prices when none were ever saved', async () => {
+    readSheetValues.mockResolvedValue([['Key', 'Value']]);
+    const store = await freshStore();
+    expect(await store.getPublishedPackagePricing()).toEqual(DEFAULT_PRICING);
   });
 
   it('returns merged pricing from a stored row', async () => {

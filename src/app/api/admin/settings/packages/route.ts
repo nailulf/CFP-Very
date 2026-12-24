@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getInvoiceSession } from '@/lib/invoice-auth';
 import { getPackagePricing, savePackagePricing } from '@/lib/settings-store';
 import { pricingSchema, mergePricing } from '@/lib/settings-config';
@@ -20,5 +21,6 @@ export async function PUT(request: Request) {
   }
   const value = mergePricing(parsed.data as never);
   await savePackagePricing(value, session.email);
+  revalidatePath('/konsultasi'); // its structured data lists these prices
   return NextResponse.json({ success: true, pricing: value });
 }
