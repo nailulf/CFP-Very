@@ -529,15 +529,15 @@ export const translations = {
     },
     korporat: {
       meta: {
-        title: 'Corporate Training & Employee Financial Wellness',
+        title: 'In House Training Keuangan Pribadi Karyawan',
         description:
-          'Program in-house training keuangan untuk karyawan — dibawakan oleh Perencana Keuangan bersertifikasi CFP®, dengan materi yang ringan, relevan, dan bisa langsung dipraktikkan.',
+          'Pelatihan personal finance untuk karyawan dan kelompok: mengatur gaji, investasi, pinjol, dan pensiun. Online atau tatap muka, bersama trainer CFP®.',
       },
       hero: {
-        eyebrow: 'IN-HOUSE TRAINING & EMPLOYEE FINANCIAL WELLNESS',
-        title: 'Tingkatkan Kesejahteraan Karyawan lewat Akselerasi Literasi Finansial',
+        eyebrow: 'IN HOUSE TRAINING PERSONAL FINANCE',
+        title: 'Pelatihan Keuangan Pribadi untuk Karyawan yang Bisa Langsung Dipraktikkan',
         subtitle:
-          'Karyawan yang tenang soal keuangan cenderung lebih fokus, produktif, dan loyal. Lewat program in-house training TemanTumbuh, kami bantu timmu memahami uang dengan cara yang ringan, relevan, dan bisa langsung dipraktikkan.',
+          'Tingkatkan literasi keuangan timmu lewat in house training personal finance dari TemanTumbuh, untuk kelompok kecil maupun seluruh karyawan. Materinya ringan, relevan, dan disesuaikan dengan kebutuhan perusahaanmu.',
         cta: 'Hubungi Kami',
         badges: [
           'Mendorong employee engagement',
@@ -548,7 +548,7 @@ export const translations = {
       },
       why: {
         eyebrow: 'MENGAPA PENTING',
-        title: 'Mengapa Financial Wellness Penting?',
+        title: 'Mengapa Pelatihan Keuangan Karyawan Penting?',
         subtitle: 'Karyawan yang sehat secara finansial adalah aset yang lebih produktif dan loyal.',
         stats: [
           { value: '78%', label: 'karyawan merasa stres soal keuangan' },
@@ -560,7 +560,7 @@ export const translations = {
       },
       topics: {
         eyebrow: 'TOPIK PROGRAM',
-        title: 'Topik Program Training Kami',
+        title: 'Topik Pelatihan Keuangan Karyawan',
         subtitle:
           'Setiap materi kami susun lewat riset mendalam dan dibawakan oleh trainer bersertifikasi CFP®, dengan gaya penyampaian yang ringan dan interaktif — bukan presentasi satu arah.',
         items: [
@@ -572,7 +572,7 @@ export const translations = {
       },
       more: {
         eyebrow: 'TOPIK LAINNYA',
-        title: 'Topik Materi Lainnya',
+        title: 'Topik In House Training Lainnya',
         subtitle: 'Disesuaikan dengan profil karyawan dan objektif HR/L&D.',
         groups: [
           {
@@ -610,7 +610,7 @@ export const translations = {
       },
       gallery: {
         eyebrow: 'DOKUMENTASI',
-        title: 'Galeri Training & Webinar Kami',
+        title: 'Galeri Pelatihan & Webinar Keuangan',
         subtitle: 'Sebagian dokumentasi dari sesi corporate training dan webinar yang pernah kami adakan.',
         placeholderNote: 'Foto segera ditambahkan',
         prev: 'Foto sebelumnya',
@@ -625,7 +625,7 @@ export const translations = {
       },
       testimonials: {
         eyebrow: 'TESTIMONI',
-        title: 'Apa Kata Peserta Training Kami',
+        title: 'Apa Kata Peserta Pelatihan Kami',
         subtitle: 'Cerita langsung dari karyawan dan tim HR yang sudah mengikuti sesi training finansial kami.',
         items: [
           {
@@ -644,19 +644,19 @@ export const translations = {
       },
       faq: {
         eyebrow: 'FAQ',
-        title: 'Pertanyaan yang Sering Ditanyakan',
+        title: 'Pertanyaan Seputar In House Training Keuangan',
         items: [
-          { q: 'Apa itu program in-house training TemanTumbuh?', a: 'Program edukasi finansial yang kami bawakan langsung untuk karyawan di perusahaanmu, baik secara tatap muka maupun online. Materinya kami sesuaikan dengan profil karyawan dan tujuan tim HR/L&D, supaya benar-benar relevan dengan kebutuhan timmu.' },
+          { q: 'Apa itu program in house training keuangan TemanTumbuh?', a: 'Program edukasi finansial yang kami bawakan langsung untuk karyawan di perusahaanmu, baik secara tatap muka maupun online. Materinya kami sesuaikan dengan profil karyawan dan tujuan tim HR/L&D, supaya benar-benar relevan dengan kebutuhan timmu.' },
           { q: 'Apakah materinya bisa disesuaikan dengan kebutuhan perusahaan kami?', a: 'Bisa. Sebelum sesi, kami diskusi dulu bareng tim HR untuk memahami profil karyawan dan objektif yang ingin dicapai. Dari situ, kami susun materi yang paling pas, jadi bukan paket seragam untuk semua perusahaan.' },
           { q: 'Siapa yang akan membawakan trainingnya?', a: 'Sesi dibawakan oleh Perencana Keuangan bersertifikasi CFP®, sehingga materi yang disampaikan kredibel dan teruji, namun tetap dikemas ringan dan mudah dicerna.' },
           { q: 'Berapa lama durasi satu sesi training?', a: 'Durasi fleksibel dan bisa disesuaikan, mulai dari webinar singkat satu sesi hingga rangkaian education series. Kami bantu rekomendasikan format yang paling sesuai dengan kebutuhan dan ketersediaan waktu timmu.' },
           { q: 'Apakah training bisa dilakukan secara online?', a: 'Bisa. Program dapat dijalankan secara online, offline (on-site), maupun hybrid, menyesuaikan kondisi dan preferensi perusahaanmu.' },
           { q: 'Berapa jumlah peserta yang ideal dalam satu sesi?', a: 'Jumlah peserta cukup fleksibel. Kami bisa menyesuaikan pendekatan baik untuk kelompok kecil maupun audiens dalam jumlah besar, sambil menjaga sesi tetap interaktif.' },
-          { q: 'Bagaimana cara mengajukan program in-house training?', a: 'Cukup hubungi kami lewat WhatsApp di +62 818-0648-4635, lalu ceritakan kebutuhan timmu. Kami akan bantu menyusun proposal program beserta rekomendasi topik, silabus, dan formatnya.' },
+          { q: 'Bagaimana cara mengajukan program in house training?', a: 'Cukup hubungi kami lewat WhatsApp di +62 818-0648-4635, lalu ceritakan kebutuhan timmu. Kami akan bantu menyusun proposal program beserta rekomendasi topik, silabus, dan formatnya.' },
         ],
       },
       finalCta: {
-        title: 'Siap tingkatkan financial wellness timmu?',
+        title: 'Siap mengadakan pelatihan keuangan untuk karyawanmu?',
         subtitle: 'Ceritakan kebutuhan timmu, dan kami bantu susun proposal program beserta rekomendasi topik, silabus, dan formatnya.',
         button: 'Hubungi Kami',
       },
@@ -1188,15 +1188,15 @@ export const translations = {
     },
     korporat: {
       meta: {
-        title: 'Corporate Training & Employee Financial Wellness',
+        title: 'In-House Personal Finance Training for Employees',
         description:
-          'In-house financial training for employees — delivered by certified CFP® Financial Planners, with material that is light, relevant, and immediately practical.',
+          'Personal finance training for employees and groups: managing salary, investing, online loans, and retirement. Online or in person, with a CFP® trainer.',
       },
       hero: {
-        eyebrow: 'IN-HOUSE TRAINING & EMPLOYEE FINANCIAL WELLNESS',
-        title: 'Boost Employee Wellbeing by Accelerating Financial Literacy',
+        eyebrow: 'IN-HOUSE PERSONAL FINANCE TRAINING',
+        title: 'Personal Finance Training Your Employees Can Use Right Away',
         subtitle:
-          'Employees who feel at ease about money tend to be more focused, productive, and loyal. Through TemanTumbuh’s in-house training, we help your team understand money in a way that’s light, relevant, and immediately practical.',
+          'Build your team’s financial literacy with TemanTumbuh’s in-house personal finance training, for small groups or your entire workforce. The material is light, relevant, and tailored to your company’s needs.',
         cta: 'Request a Training Program',
         badges: [
           'Boosts employee engagement',
@@ -1207,7 +1207,7 @@ export const translations = {
       },
       why: {
         eyebrow: 'WHY IT MATTERS',
-        title: 'Why Does Financial Wellness Matter?',
+        title: 'Why Does Financial Training for Employees Matter?',
         subtitle: 'Financially healthy employees are more productive and loyal assets.',
         stats: [
           { value: '78%', label: 'of employees feel stressed about money' },
@@ -1219,7 +1219,7 @@ export const translations = {
       },
       topics: {
         eyebrow: 'TRAINING TOPICS',
-        title: 'Our Training Program Topics',
+        title: 'Employee Financial Training Topics',
         subtitle:
           'Every module is built on in-depth research and delivered by certified CFP® trainers, with a light, interactive style — never a one-way presentation.',
         items: [
@@ -1231,7 +1231,7 @@ export const translations = {
       },
       more: {
         eyebrow: 'MORE TOPICS',
-        title: 'Additional Topics',
+        title: 'More In-House Training Topics',
         subtitle: 'Tailored to your employee profile and HR/L&D objectives.',
         groups: [
           {
@@ -1269,7 +1269,7 @@ export const translations = {
       },
       gallery: {
         eyebrow: 'IN THE ROOM',
-        title: 'Our Training & Webinar Gallery',
+        title: 'Financial Training & Webinar Gallery',
         subtitle: 'A look back at some of the corporate training sessions and webinars we have run.',
         placeholderNote: 'Photo coming soon',
         prev: 'Previous photo',
@@ -1303,9 +1303,9 @@ export const translations = {
       },
       faq: {
         eyebrow: 'FAQ',
-        title: 'Frequently Asked Questions',
+        title: 'Questions About In-House Financial Training',
         items: [
-          { q: 'What is TemanTumbuh’s in-house training program?', a: 'A financial education program we deliver directly to employees at your company, either in person or online. The material is tailored to your employee profile and the goals of your HR/L&D team, so it’s genuinely relevant to your team’s needs.' },
+          { q: 'What is TemanTumbuh’s in-house financial training program?', a: 'A financial education program we deliver directly to employees at your company, either in person or online. The material is tailored to your employee profile and the goals of your HR/L&D team, so it’s genuinely relevant to your team’s needs.' },
           { q: 'Can the material be tailored to our company’s needs?', a: 'Yes. Before the session, we discuss with your HR team to understand the employee profile and the objectives you want to achieve. From there we build the most fitting material — not a one-size-fits-all package.' },
           { q: 'Who will deliver the training?', a: 'Sessions are led by certified CFP® Financial Planners, so the material is credible and proven, yet still delivered in a way that’s light and easy to digest.' },
           { q: 'How long is one training session?', a: 'Duration is flexible and adjustable — from a short single-session webinar to a full education series. We’ll help recommend the format that best fits your team’s needs and availability.' },
@@ -1315,7 +1315,7 @@ export const translations = {
         ],
       },
       finalCta: {
-        title: 'Ready to boost your team’s financial wellness?',
+        title: 'Ready to run financial training for your employees?',
         subtitle: 'Tell us what your team needs, and we’ll help craft a program proposal with recommended topics, syllabus, and format.',
         button: 'Request a Program via WhatsApp',
       },
