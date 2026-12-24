@@ -28,7 +28,7 @@ const plexMono = IBM_Plex_Mono({
 // The homepage's title and description, and the fallback for pages without their own.
 const SITE_TITLE = "TemanTumbuh: Pelatihan & Konsultasi Keuangan Bersama CFP®";
 const SITE_DESCRIPTION =
-  "Pelatihan keuangan karyawan untuk perusahaan, serta konsultasi keuangan pribadi, pasangan, dan keluarga bersama Aditya Very Cleverina, CFP®.";
+  "Aditya Very Cleverina, CFP®, perencana keuangan untuk pelatihan keuangan karyawan serta konsultasi pribadi, pasangan, dan keluarga.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.temantumbuh.com"),
