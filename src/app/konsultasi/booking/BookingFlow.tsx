@@ -226,7 +226,8 @@ export default function BookingFlow({ enabled, dates, slotsByDate: offered, what
               <Heading title={t.packages.label} />
               {/* From sm up, each card spans 5 shared rows (name, price, audience, duration,
                   features) via subgrid, so every row lines up whatever the copy length. On a
-                  phone the cards are compact and only the chosen one lists its features. */}
+                  phone every card still shows who it is for and what it includes, so
+                  packages can be compared before choosing one. */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-x-4">
                 {t.packages.items.map((p) => {
                   const selected = form.packageId === p.id;
@@ -243,16 +244,16 @@ export default function BookingFlow({ enabled, dates, slotsByDate: offered, what
                         <span className="absolute -top-2.5 right-4 rounded-full bg-amber px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.5px] text-dark">{t.packages.popular}</span>
                       )}
                       <span aria-hidden="true" className={`h-5 w-5 rounded-full bg-white sm:hidden ${selected ? 'border-[6px] border-primary' : 'border-2 border-subtle'}`} />
-                      <span className="text-[16px] font-extrabold leading-tight text-dark">{p.name}</span>
-                      <span className="text-right text-[16px] font-extrabold leading-tight text-primary sm:-mt-2 sm:self-end sm:text-left sm:text-[20px]">
+                      <span className="text-[16px] font-extrabold leading-tight text-dark max-[359px]:col-span-2">{p.name}</span>
+                      <span className="text-right text-[16px] font-extrabold leading-tight text-primary max-[359px]:col-span-2 max-[359px]:col-start-2 max-[359px]:text-left sm:-mt-2 sm:self-end sm:text-left sm:text-[20px]">
                         {pr?.salePrice != null && (
                           <span className="block text-[13px] font-semibold text-muted line-through">{formatIDR(pr.price)}</span>
                         )}
                         {formatIDR(pkgAmount(p.id))}
                       </span>
-                      <span className="hidden text-[13px] leading-snug text-muted sm:block">{p.audience}</span>
+                      <span className="col-span-2 col-start-2 text-[13px] leading-snug text-muted sm:col-auto">{p.audience}</span>
                       <span className="col-span-2 col-start-2 font-mono text-[11px] font-bold uppercase tracking-[0.5px] text-primary sm:col-auto">{p.duration}</span>
-                      <ul className={`col-span-3 flex-col gap-1.5 sm:col-auto sm:flex sm:self-start ${selected ? 'flex' : 'hidden'}`}>
+                      <ul className="col-span-2 col-start-2 flex flex-col gap-1.5 sm:col-auto sm:self-start">
                         {p.features.map((f) => (
                           <li key={f} className="flex items-start gap-2 text-[13px] leading-snug text-muted">
                             <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" aria-hidden="true" />{f}
