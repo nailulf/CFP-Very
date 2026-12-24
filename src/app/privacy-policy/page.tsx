@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 export const metadata = {
+  alternates: { canonical: '/privacy-policy' },
   title: 'Privacy Policy',
   description: 'Privacy Policy for temantumbuh.com — how we collect, use, and protect your information.',
 };

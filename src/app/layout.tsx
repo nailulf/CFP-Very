@@ -32,9 +32,8 @@ export const metadata: Metadata = {
     template: "%s | TemanTumbuh",
   },
   description: "Personal finance training, digital products & 1-on-1 sessions that actually make sense — no boring jargon, just real clarity.",
-  alternates: {
-    canonical: "/",
-  },
+  // No canonical here: child pages inherit it, which would mark them all as
+  // copies of the homepage. Each public page sets its own.
   robots: {
     index: true,
     follow: true,

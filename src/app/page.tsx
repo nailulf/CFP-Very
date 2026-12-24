@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { HomeHero } from '@/components/sections/home/HomeHero';
 import { ClientStrip } from '@/components/sections/home/ClientStrip';
 import { ProblemCards } from '@/components/sections/home/ProblemCards';
@@ -6,6 +7,10 @@ import { CorporateTeaser } from '@/components/sections/home/CorporateTeaser';
 import { Testimonials } from '@/components/sections/home/Testimonials';
 import { ProductCarousel } from '@/components/sections/home/ProductCarousel';
 import { HomeFinalCTA } from '@/components/sections/home/HomeFinalCTA';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 /**
  * Band rhythm: the hero gradient resolves into page-bg, and the client strip

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 export const metadata = {
+  alternates: { canonical: '/kebijakan-privasi' },
   title: 'Kebijakan Privasi',
   description: 'Kebijakan Privasi temantumbuh.com — bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.',
 };
