@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
+import { canUseKeystatic } from '@/lib/keystatic-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -7,6 +9,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function KeystaticLayout({ children }: { children: React.ReactNode }) {
+export default async function KeystaticLayout({ children }: { children: React.ReactNode }) {
+  if (!(await canUseKeystatic())) redirect('/admin/login?next=/keystatic')
   return <>{children}</>
 }

@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { useLang } from '@/lib/lang-context';
@@ -23,7 +24,15 @@ export const KonsultasiFAQ: React.FC = () => {
                   <span className="font-semibold text-[15px] text-[#1A1918]">{item.q}</span>
                   <ChevronDown className={`w-5 h-5 text-[#205781] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
-                {isOpen && <p id={`faq-panel-${i}`} className="px-5 pb-5 text-[14px] text-[#666666] leading-relaxed">{item.a}</p>}
+                {/* Closed answers stay in the HTML so search engines can read them. */}
+                <div id={`faq-panel-${i}`} hidden={!isOpen} className="px-5 pb-5 text-[14px] text-[#666666] leading-relaxed">
+                  <p>{item.a}</p>
+                  {item.link && (
+                    <Link href={item.link.href} className="inline-block mt-3 font-semibold text-[#205781] hover:underline">
+                      {item.link.label}
+                    </Link>
+                  )}
+                </div>
               </div>
             );
           })}

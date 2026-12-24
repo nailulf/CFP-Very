@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, CircleAlert, Clock, Lock } from 'lucide-react';
+import { Check, ChevronDown, CircleAlert, Clock, Lock } from 'lucide-react';
 import { useLang } from '@/lib/lang-context';
 import { translations } from '@/lib/translations';
 import { SchedulePicker } from './SchedulePicker';
@@ -34,6 +34,8 @@ export default function BookingFlow({ enabled, dates, slotsByDate: offered, what
   const [step, setStep] = useState<BookingStep>('schedule');
   const [form, setForm] = useState<BookingForm>(EMPTY_BOOKING);
   const [restored, setRestored] = useState(false);
+  // Phones only: package cards whose feature list is open.
+  const [openPackages, setOpenPackages] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showMissing, setShowMissing] = useState(false);
@@ -224,42 +226,63 @@ export default function BookingFlow({ enabled, dates, slotsByDate: offered, what
           {step === 'schedule' && (
             <>
               <Heading title={t.packages.label} />
-              {/* From sm up, each card spans 5 shared rows (name, price, audience, duration,
+              {/* From sm up, each card spans 4 shared rows (name, price, audience,
                   features) via subgrid, so every row lines up whatever the copy length. On a
-                  phone the cards are compact and only the chosen one lists its features. */}
+                  phone the list folds away behind its own toggle. The name button's
+                  ::after covers the card, so tapping anywhere else chooses the package. */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-x-4">
                 {t.packages.items.map((p) => {
                   const selected = form.packageId === p.id;
                   const pr = pkgPrice(p.id);
+                  const open = openPackages.includes(p.id);
+                  const listId = `package-features-${p.id}`;
                   return (
-                    <button
+                    <div
                       key={p.id}
-                      type="button"
-                      onClick={() => set({ packageId: p.id })}
-                      aria-pressed={selected}
-                      className={`relative grid grid-cols-[auto_1fr_auto] content-start gap-x-3 gap-y-2 rounded-2xl border p-4 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-amber sm:row-span-5 sm:grid-cols-1 sm:grid-rows-subgrid sm:gap-y-3 sm:p-5 ${selected ? 'border-primary bg-[#F5F8FC] ring-2 ring-primary/30' : 'border-light-blue bg-white hover:border-[#CBDCEA]'}`}
+                      className={`relative grid grid-cols-[auto_1fr_auto] content-start gap-x-3 gap-y-2 rounded-2xl border p-4 text-left transition has-[[aria-pressed]:focus-visible]:ring-2 has-[[aria-pressed]:focus-visible]:ring-amber sm:row-span-4 sm:grid-cols-1 sm:grid-rows-subgrid sm:gap-y-3 sm:p-5 ${selected ? 'border-primary bg-[#F5F8FC] ring-2 ring-primary/30' : 'border-light-blue bg-white hover:border-[#CBDCEA]'}`}
                     >
                       {p.id === 'family' && (
                         <span className="absolute -top-2.5 right-4 rounded-full bg-amber px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.5px] text-dark">{t.packages.popular}</span>
                       )}
                       <span aria-hidden="true" className={`h-5 w-5 rounded-full bg-white sm:hidden ${selected ? 'border-[6px] border-primary' : 'border-2 border-subtle'}`} />
-                      <span className="text-[16px] font-extrabold leading-tight text-dark">{p.name}</span>
-                      <span className="text-right text-[16px] font-extrabold leading-tight text-primary sm:-mt-2 sm:self-end sm:text-left sm:text-[20px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          set({ packageId: p.id });
+                          setOpenPackages((ids) => (ids.includes(p.id) ? ids : [...ids, p.id]));
+                        }}
+                        aria-pressed={selected}
+                        aria-describedby={`package-price-${p.id} package-about-${p.id}`}
+                        className="text-left text-[16px] font-extrabold leading-tight text-dark outline-none after:absolute after:inset-0 after:rounded-2xl max-[359px]:col-span-2"
+                      >
+                        {p.name}
+                      </button>
+                      <span id={`package-price-${p.id}`} className="text-right text-[16px] font-extrabold leading-tight text-primary max-[359px]:col-span-2 max-[359px]:col-start-2 max-[359px]:text-left sm:-mt-2 sm:self-end sm:text-left sm:text-[20px]">
                         {pr?.salePrice != null && (
                           <span className="block text-[13px] font-semibold text-muted line-through">{formatIDR(pr.price)}</span>
                         )}
                         {formatIDR(pkgAmount(p.id))}
                       </span>
-                      <span className="hidden text-[13px] leading-snug text-muted sm:block">{p.audience}</span>
-                      <span className="col-span-2 col-start-2 font-mono text-[11px] font-bold uppercase tracking-[0.5px] text-primary sm:col-auto">{p.duration}</span>
-                      <ul className={`col-span-3 flex-col gap-1.5 sm:col-auto sm:flex sm:self-start ${selected ? 'flex' : 'hidden'}`}>
+                      <span id={`package-about-${p.id}`} className="col-span-2 col-start-2 text-[13px] leading-snug text-muted sm:col-auto">{p.audience}</span>
+                      <button
+                        type="button"
+                        onClick={() => setOpenPackages((ids) => (open ? ids.filter((id) => id !== p.id) : [...ids, p.id]))}
+                        aria-expanded={open}
+                        aria-controls={listId}
+                        aria-label={`${open ? t.packages.hideDetails : t.packages.showDetails}: ${p.name}`}
+                        className="relative z-10 col-span-2 col-start-2 -my-2 flex min-h-[44px] items-center gap-1.5 justify-self-start rounded-lg text-[13px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-amber sm:hidden"
+                      >
+                        {open ? t.packages.hideDetails : t.packages.showDetails}
+                        <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                      </button>
+                      <ul id={listId} className={`col-span-2 col-start-2 flex-col gap-1.5 sm:col-auto sm:flex sm:self-start ${open ? 'flex' : 'hidden'}`}>
                         {p.features.map((f) => (
                           <li key={f} className="flex items-start gap-2 text-[13px] leading-snug text-muted">
                             <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" aria-hidden="true" />{f}
                           </li>
                         ))}
                       </ul>
-                    </button>
+                    </div>
                   );
                 })}
               </div>

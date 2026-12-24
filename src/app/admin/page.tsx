@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { CalendarClock, Wallet, CalendarRange, FileText, FileSignature } from 'lucide-react';
+import { CalendarClock, Wallet, CalendarRange, FileText, FileSignature, Newspaper } from 'lucide-react';
 import { getInvoiceSession } from '@/lib/invoice-auth';
 
 export const metadata = { title: 'Admin Dashboard' };
@@ -13,6 +13,7 @@ const CARDS = [
   { href: '/admin/availability', title: 'Jadwal Tersedia', desc: 'Atur hari, jam, dan tanggal libur.', Icon: CalendarRange },
   { href: '/admin/invoice/list', title: 'Invoice', desc: 'Buat dan kelola invoice klien.', Icon: FileText },
   { href: '/admin/quotation', title: 'Quotation', desc: 'Buat penawaran training, unduh PDF atau Word.', Icon: FileSignature },
+  { href: '/keystatic', title: 'Blog', desc: 'Lihat artikel blog dan profil penulis.', Icon: Newspaper },
 ];
 
 export default async function AdminHome() {
