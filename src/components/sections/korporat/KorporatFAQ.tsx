@@ -35,11 +35,14 @@ export const KorporatFAQ: React.FC = () => {
                   <span className="font-semibold text-[15px] text-dark">{item.q}</span>
                   <ChevronDown className={`w-5 h-5 text-primary shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
-                {isOpen && (
-                  <p id={`korporat-faq-${i}`} className="px-5 pb-5 text-[14px] text-muted leading-relaxed">
-                    {item.a}
-                  </p>
-                )}
+                {/* Closed answers stay in the HTML so search engines can read them. */}
+                <p
+                  id={`korporat-faq-${i}`}
+                  hidden={!isOpen}
+                  className="px-5 pb-5 text-[14px] text-muted leading-relaxed"
+                >
+                  {item.a}
+                </p>
               </div>
             );
           })}

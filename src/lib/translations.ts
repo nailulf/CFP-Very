@@ -369,7 +369,7 @@ export const translations = {
         title: 'Pertanyaan yang Sering Ditanyakan',
         items: [
           { q: 'Apa itu perencanaan keuangan?', a: 'Perencanaan keuangan adalah proses menata pengelolaan keuangan secara tepat dan terarah untuk mencapai tujuan hidupmu atau keluargamu. Prosesnya mencakup penyusunan dan penerapan rencana keuangan yang dibuat khusus, karena kondisi dan tujuan setiap orang berbeda.' },
-          { q: 'Berapa biaya konsultasi keuangan?', a: 'Biaya disesuaikan dengan tahap hidup dan kompleksitas situasi keuanganmu. Paket Starter Rp500.000 (fresh graduate/single, 1 sesi 90 menit). Paket Family Rp1.000.000 (pasangan/keluarga muda, proses 2–3 minggu). Paket Comprehensive Rp2.000.000 (mapan/kompleks, proses ±1 bulan).' },
+          { q: 'Berapa biaya konsultasi keuangan?', a: 'Biaya disesuaikan dengan tahap hidup dan kompleksitas situasi keuanganmu. Paket Starter Rp500.000 (fresh graduate/single, 1 sesi 90 menit). Paket Family Rp1.000.000 (pasangan/keluarga muda, proses 2–3 minggu). Paket Comprehensive Rp2.000.000 (mapan/kompleks, proses ±1 bulan).', link: { label: 'Lihat harga dan jadwal terbaru', href: '/konsultasi/booking' } },
           { q: 'Berapa banyak sesi konsultasi yang dijalani?', a: 'Ada 2 sesi: Discovery meeting dan recommendation meeting.' },
           { q: 'Bagaimana timeline konsultasinya?', a: 'Minggu 1 — Discovery Meeting. Minggu 2 — Penyampaian Data Keuangan. Minggu 3 — Recommendation Meeting.' },
           { q: 'Apakah konsultasi bisa bersama pasangan?', a: 'Bisa, sendiri maupun bersama pasangan, selama sesuai durasi dan layanan yang dipilih.' },
@@ -1028,7 +1028,7 @@ export const translations = {
         title: 'Frequently Asked Questions',
         items: [
           { q: 'What is financial planning?', a: 'Financial planning is the process of organizing your finances in a precise and purposeful way to achieve your or your family’s life goals. The process involves building and implementing a tailored financial plan, because everyone’s situation and goals are different.' },
-          { q: 'How much does a financial consultation cost?', a: 'The fee is matched to your life stage and the complexity of your financial situation. Starter package Rp500,000 (fresh graduate/single, one 90-minute session). Family package Rp1,000,000 (couples/young families, 2–3 week process). Comprehensive package Rp2,000,000 (established/complex, around 1 month process).' },
+          { q: 'How much does a financial consultation cost?', a: 'The fee is matched to your life stage and the complexity of your financial situation. Starter package Rp500,000 (fresh graduate/single, one 90-minute session). Family package Rp1,000,000 (couples/young families, 2–3 week process). Comprehensive package Rp2,000,000 (established/complex, around 1 month process).', link: { label: 'See current prices and schedule', href: '/konsultasi/booking' } },
           { q: 'How many consultation sessions are involved?', a: 'There are 2 sessions: an discovery meeting and a recommendation meeting.' },
           { q: 'What is the consultation timeline?', a: 'Week 1 — Discovery Meeting. Week 2 — Submitting Financial Data. Week 3 — Recommendation Meeting.' },
           { q: 'Can the consultation be done together with my partner?', a: 'Yes, alone or together with your partner, as long as it fits the duration and service you choose.' },
