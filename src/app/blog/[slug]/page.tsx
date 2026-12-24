@@ -5,6 +5,8 @@ import { ArrowLeft, Calendar, User, Share2, Tag } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { reader, CATEGORY_LABELS, formatDate } from '@/lib/keystatic'
 import { renderMarkdoc } from '@/lib/markdoc-render'
+import { DEFAULT_SHARE_IMAGE } from '@/lib/page-metadata'
+import { SITE_NAME } from '@/lib/structured-data'
 
 // Pre-render all published posts at build time.
 // Slugs not in generateStaticParams return 404 immediately (no dynamic fallback).
@@ -30,7 +32,7 @@ export async function generateMetadata({
   // reference it explicitly.)
   const images = post.coverImage
     ? [{ url: post.coverImage }]
-    : [{ url: '/opengraph-image', width: 1200, height: 630 }]
+    : [DEFAULT_SHARE_IMAGE]
   return {
     title: post.title,
     description: post.excerpt,
@@ -43,6 +45,8 @@ export async function generateMetadata({
       description: post.excerpt,
       url,
       type: 'article',
+      siteName: SITE_NAME,
+      locale: 'id_ID',
       publishedTime: post.publishedAt ?? undefined,
       authors: [post.author],
       images,

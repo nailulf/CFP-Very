@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 
-export const metadata = {
-  alternates: { canonical: '/kebijakan-privasi' },
+export const metadata: Metadata = pageMetadata({
+  path: '/kebijakan-privasi',
   title: 'Kebijakan Privasi',
   description: 'Kebijakan Privasi temantumbuh.com — bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.',
-};
+});
 
 export default function KebijakanPrivasiPage() {
   const lastUpdated = '1 Juni 2026';

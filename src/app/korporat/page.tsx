@@ -9,13 +9,15 @@ import { KorporatGallery } from '@/components/sections/korporat/KorporatGallery'
 import { KorporatTestimonials } from '@/components/sections/korporat/KorporatTestimonials';
 import { KorporatFAQ } from '@/components/sections/korporat/KorporatFAQ';
 import { KorporatFinalCTA } from '@/components/sections/korporat/KorporatFinalCTA';
+import { pageMetadata } from '@/lib/page-metadata';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/korporat' },
+export const metadata: Metadata = pageMetadata({
+  path: '/korporat',
+  image: '/korporat/opengraph-image',
   // Search results show Indonesian only, the language of the page HTML.
   title: translations.id.korporat.meta.title,
   description: translations.id.korporat.meta.description,
-};
+});
 
 export default function KorporatPage() {
   return (
