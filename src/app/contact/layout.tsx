@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/contact' },
   title: 'Kontak',
   description:
-    'Hubungi TemanTumbuh untuk pelatihan keuangan karyawan atau konsultasi keuangan pribadi, pasangan, dan keluarga.',
+    'Hubungi Teman Tumbuh untuk pelatihan keuangan karyawan atau konsultasi keuangan pribadi, pasangan, dan keluarga.',
 };
 
 export default function ContactLayout({ children }: { children: React.ReactNode }) {

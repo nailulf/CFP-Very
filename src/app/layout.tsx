@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import { SITE_NAME, SITE_URL } from "@/lib/structured-data";
 
 // Plus Jakarta Sans was drawn by Tokotype for the city of Jakarta — the
 // house face. Source Serif 4 italic carries the few editorial lines
@@ -26,15 +27,15 @@ const plexMono = IBM_Plex_Mono({
 });
 
 // The homepage's title and description, and the fallback for pages without their own.
-const SITE_TITLE = "TemanTumbuh: Pelatihan & Konsultasi Keuangan Bersama CFP®";
+const SITE_TITLE = `${SITE_NAME}: Pelatihan & Konsultasi Keuangan Bersama CFP®`;
 const SITE_DESCRIPTION =
   "Aditya Very Cleverina, CFP®, perencana keuangan untuk pelatihan keuangan karyawan serta konsultasi pribadi, pasangan, dan keluarga.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.temantumbuh.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: "%s | TemanTumbuh",
+    template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   // No canonical here: child pages inherit it, which would mark them all as
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "TemanTumbuh",
+    siteName: SITE_NAME,
     locale: "id_ID",
     url: "https://www.temantumbuh.com",
     title: SITE_TITLE,

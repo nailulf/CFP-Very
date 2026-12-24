@@ -7,6 +7,7 @@ import { CorporateTeaser } from '@/components/sections/home/CorporateTeaser';
 import { Testimonials } from '@/components/sections/home/Testimonials';
 import { ProductCarousel } from '@/components/sections/home/ProductCarousel';
 import { HomeFinalCTA } from '@/components/sections/home/HomeFinalCTA';
+import { homeStructuredData } from '@/lib/structured-data';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -21,6 +22,10 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeStructuredData).replace(/</g, '\\u003c') }}
+      />
       <HomeHero />
       <ClientStrip />
       <ProblemCards />

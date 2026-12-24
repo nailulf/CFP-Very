@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 
 // Default social-share card, inherited by every route that doesn't define
 // its own opengraph image (e.g. blog posts without a coverImage).
-export const alt = 'TemanTumbuh — Perencana Keuangan & Personal Finance Coach'
+export const alt = 'Teman Tumbuh — Perencana Keuangan & Personal Finance Coach'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -52,7 +52,7 @@ export default function OpengraphImage() {
               letterSpacing: -2,
             }}
           >
-            TemanTumbuh
+            Teman Tumbuh
           </div>
           <div
             style={{
