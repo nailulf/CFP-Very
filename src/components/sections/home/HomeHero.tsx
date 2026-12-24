@@ -49,7 +49,40 @@ export const HomeHero: React.FC = () => {
               {t.headline[2]}
             </h1>
 
-            <p className="text-[17px] leading-[1.65] text-muted max-w-[60ch]">{t.lede}</p>
+            <p className="text-[17px] leading-[1.65] text-muted text-pretty max-w-[60ch]">{t.lede}</p>
+
+            {/* One door per audience. Stacked between md and 56rem, where the copy
+                column shares the row with the portrait and is too narrow for two. */}
+            <div className="grid w-full grid-cols-1 sm:grid-cols-2 md:grid-cols-1 min-[56rem]:grid-cols-2 gap-4">
+              <Link
+                href="/konsultasi"
+                className="group flex flex-col gap-2.5 rounded-2xl border p-6 min-[56rem]:p-4 xl:p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-transform hover:-translate-y-0.5 border-light-blue bg-white"
+              >
+                <Users size={28} strokeWidth={1.8} className="text-primary" aria-hidden="true" />
+                <span className="text-[18px] font-extrabold leading-[1.3] tracking-[-0.3px] text-navy">
+                  {t.paths.personal.title}
+                </span>
+                <span className="flex-1 text-[15px] leading-[1.55] text-muted">{t.paths.personal.desc}</span>
+                <span className="mt-1 whitespace-nowrap text-[15px] min-[56rem]:text-[14px] xl:text-[15px] font-semibold text-primary">
+                  {t.paths.personal.cta}
+                  <ArrowRight size={16} className="ml-1.5 inline-block align-[-3px] transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+              <Link
+                href="/korporat"
+                className="group flex flex-col gap-2.5 rounded-2xl border p-6 min-[56rem]:p-4 xl:p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-transform hover:-translate-y-0.5 border-navy bg-navy"
+              >
+                <Building2 size={28} strokeWidth={1.8} className="text-mint" aria-hidden="true" />
+                <span className="text-[18px] font-extrabold leading-[1.3] tracking-[-0.3px] text-white">
+                  {t.paths.corporate.title}
+                </span>
+                <span className="flex-1 text-[15px] leading-[1.55] text-tint-blue-2">{t.paths.corporate.desc}</span>
+                <span className="mt-1 whitespace-nowrap text-[15px] min-[56rem]:text-[14px] xl:text-[15px] font-semibold text-amber">
+                  {t.paths.corporate.cta}
+                  <ArrowRight size={16} className="ml-1.5 inline-block align-[-3px] transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </div>
 
             {/* Proof figures. Icons carry the meaning so the labels can stay
                 short; hairline dividers keep it one object, not three cards. */}
@@ -88,22 +121,6 @@ export const HomeHero: React.FC = () => {
                 );
               })}
             </ul>
-
-            <div className="flex flex-wrap gap-3.5">
-              <Link
-                href="/konsultasi"
-                className="inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-full bg-navy text-white text-[15px] font-semibold shadow-[0_8px_22px_rgba(21,58,86,0.24)] transition-transform hover:-translate-y-0.5"
-              >
-                {t.ctaPrimary}
-                <ArrowRight size={16} />
-              </Link>
-              <Link
-                href="/#services"
-                className="inline-flex items-center justify-center h-[52px] px-7 rounded-full text-navy text-[15px] font-semibold shadow-[inset_0_0_0_1.5px_rgba(21,58,86,0.22)] transition-colors hover:bg-navy hover:text-white"
-              >
-                {t.ctaSecondary}
-              </Link>
-            </div>
           </div>
 
           {/* Photograph */}

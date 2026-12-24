@@ -21,10 +21,20 @@ export const translations = {
     home: {
       hero: {
         kicker: ['Financial planning', 'untuk kehidupan nyata'],
-        headline: ['Rencanakan uangmu.', 'Bangun hidup yang', 'kamu mau.'],
-        lede: 'Dari mengatur cash flow, membangun dana darurat, investasi, proteksi, sampai menyiapkan rumah, pendidikan anak, dan pensiun — kami bantu menyusun strategi keuangan yang sesuai dengan kondisi dan tujuan hidupmu.',
-        ctaPrimary: 'Mulai Konsultasi',
-        ctaSecondary: 'Lihat Layanan',
+        headline: ['Tenang soal uang,', 'di rumah dan', 'di tempat kerja.'],
+        lede: 'Teman Tumbuh mendampingi individu, keluarga, dan perusahaan menyusun keuangan yang lebih sehat, bersama Certified Financial Planner.',
+        paths: {
+          personal: {
+            title: 'Untuk saya & keluarga',
+            desc: 'Konsultasi pribadi: cash flow, dana darurat, investasi, rumah, sampai pensiun.',
+            cta: 'Mulai Konsultasi',
+          },
+          corporate: {
+            title: 'Untuk perusahaan',
+            desc: 'Training keuangan karyawan, seminar atau in-house, online maupun offline.',
+            cta: 'Lihat Program Training',
+          },
+        },
         stats: [
           { value: '50+', label: 'Klien didampingi' },
           { value: '9', label: 'Klien korporat' },
@@ -685,10 +695,20 @@ export const translations = {
     home: {
       hero: {
         kicker: ['Financial planning', 'for real life'],
-        headline: ['Plan your money.', 'Build the life', 'you actually want.'],
-        lede: 'From cash flow and an emergency fund to investing, protection, a home, your children\u2019s education and retirement — we help you build a financial strategy that fits your situation and your goals.',
-        ctaPrimary: 'Start a Consultation',
-        ctaSecondary: 'See Services',
+        headline: ['At ease with money,', 'at home and', 'at work.'],
+        lede: 'Teman Tumbuh helps individuals, families and companies build healthier finances, guided by a Certified Financial Planner.',
+        paths: {
+          personal: {
+            title: 'For me & my family',
+            desc: 'Personal consultation: cash flow, emergency fund, investing, a home, and retirement.',
+            cta: 'Start a Consultation',
+          },
+          corporate: {
+            title: 'For companies',
+            desc: 'Financial training for employees, as a seminar or in-house program, online or in person.',
+            cta: 'See Training Programs',
+          },
+        },
         stats: [
           { value: '50+', label: 'Clients guided' },
           { value: '9', label: 'Corporate clients' },
