@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { readSheetValues, updateSheetRange, appendSheetRow, ensureSheetTab } from './google-sheets';
 import {
   DEFAULT_PRICING,
@@ -24,21 +25,26 @@ function fresh<T>(c: CacheEntry<T> | null): T | null {
   return null;
 }
 
-/** Read a single key's parsed JSON value. Returns null (fail-open) on any error. */
-async function readSetting(key: string): Promise<unknown | null> {
+/** Read a single key's parsed JSON value; null when it was never saved. Throws if the Sheet can't be read. */
+async function readSettingStrict(key: string): Promise<unknown | null> {
   const sheetId = process.env.GOOGLE_SHEET_ID;
   if (!sheetId) return null;
-  try {
-    const rows = await readSheetValues(sheetId, `${tab()}!A:D`);
-    for (let i = 1; i < rows.length; i++) {
-      if ((rows[i]?.[0] || '').trim() === key) {
-        return JSON.parse(rows[i][1] || 'null');
-      }
+  const rows = await readSheetValues(sheetId, `${tab()}!A:D`);
+  for (let i = 1; i < rows.length; i++) {
+    if ((rows[i]?.[0] || '').trim() === key) {
+      return JSON.parse(rows[i][1] || 'null');
     }
+  }
+  return null;
+}
+
+/** Same, but returns null (fail-open) on any error. */
+async function readSetting(key: string): Promise<unknown | null> {
+  try {
+    return await readSettingStrict(key);
   } catch {
     return null;
   }
-  return null;
 }
 
 async function writeSetting(key: string, value: unknown, updatedBy: string): Promise<void> {
@@ -84,6 +90,27 @@ export async function getPackagePricing(): Promise<PackagePricing> {
   const value = mergePricing(raw as never);
   pricingCache = { value, at: Date.now() };
   return value;
+}
+
+// unstable_cache lets a static page read the Sheet, whose requests are 'no-store'.
+// A read that throws is not cached.
+const readPricingForStaticPage = unstable_cache(
+  async () => mergePricing((await readSettingStrict('packages')) as never),
+  ['published-package-pricing'],
+  { revalidate: 3600 },
+);
+
+/**
+ * Current prices for search engines, on a page that stays cached for a while.
+ * Null when the Sheet can't be read, so default prices are never published as real.
+ */
+export async function getPublishedPackagePricing(): Promise<PackagePricing | null> {
+  try {
+    return await readPricingForStaticPage();
+  } catch (error) {
+    console.error('[settings] package prices unavailable for structured data', error);
+    return null;
+  }
 }
 
 export async function getAvailabilityConfig(): Promise<BookingAvailability> {
