@@ -26,6 +26,7 @@ export default async function BlogPage() {
       title: entry.entry.title,
       excerpt: entry.entry.excerpt,
       publishedAt: entry.entry.publishedAt ? formatDate(entry.entry.publishedAt) : '',
+      publishedOn: entry.entry.publishedAt ?? undefined,
       author: entry.entry.author,
       category: entry.entry.category,
       categoryLabel: CATEGORY_LABELS[entry.entry.category] ?? entry.entry.category,

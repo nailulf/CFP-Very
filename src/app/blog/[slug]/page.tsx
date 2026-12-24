@@ -1,13 +1,14 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ArrowLeft, Calendar, User, Share2, Tag } from 'lucide-react'
+import { ArrowLeft, Calendar, RefreshCw, User, Share2, Tag } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { reader, CATEGORY_LABELS, formatDate } from '@/lib/keystatic'
 import { renderMarkdoc } from '@/lib/markdoc-render'
 import { DEFAULT_SHARE_IMAGE } from '@/lib/page-metadata'
 import { SITE_NAME } from '@/lib/structured-data'
-import { blogPostStructuredData } from '@/lib/blog-structured-data'
+import { JsonLd } from '@/components/JsonLd'
+import { blogPostStructuredData, revisionDate } from '@/lib/blog-structured-data'
 
 // Pre-render all published posts at build time.
 // Slugs not in generateStaticParams return 404 immediately (no dynamic fallback).
@@ -49,6 +50,7 @@ export async function generateMetadata({
       siteName: SITE_NAME,
       locale: 'id_ID',
       publishedTime: post.publishedAt ?? undefined,
+      modifiedTime: revisionDate(post.publishedAt, post.updatedAt) ?? undefined,
       authors: [post.author],
       images,
       tags: post.tags ? [...post.tags] : [],
@@ -86,11 +88,14 @@ export default async function BlogPostPage({
     photo: authorData?.photo ? `/images/${authorData.photo}` : '/images/hero.png',
   }
 
+  const updatedAt = revisionDate(post.publishedAt, post.updatedAt)
+
   const structuredData = blogPostStructuredData({
     slug,
     title: post.title,
     description: post.excerpt,
     publishedAt: post.publishedAt,
+    updatedAt,
     author: post.author,
     image: post.coverImage ?? DEFAULT_SHARE_IMAGE.url,
     section: categoryLabel,
@@ -100,12 +105,7 @@ export default async function BlogPostPage({
 
   return (
     <div className="pt-32 pb-20" style={{ background: '#F0F7FA' }}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
-        }}
-      />
+      <JsonLd data={structuredData} />
       <Container className="max-w-4xl">
         <Link
           href="/blog"
@@ -114,7 +114,7 @@ export default async function BlogPostPage({
           <ArrowLeft size={18} className="mr-2" /> Kembali ke Blog
         </Link>
 
-        <div className="bg-white rounded-2xl border border-[#E0EBF5] shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden">
+        <article className="bg-white rounded-2xl border border-[#E0EBF5] shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden">
           {post.coverImage && (
             <div className="h-72 md:h-96 overflow-hidden">
               <img
@@ -147,11 +147,21 @@ export default async function BlogPostPage({
             </h1>
 
             <div className="flex items-center justify-between border-b border-[#E0EBF5] pb-8 mb-8 flex-wrap gap-4">
-              <div className="flex items-center gap-5 text-sm text-[#9BAFC0] font-mono">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#9BAFC0] font-mono">
                 <div className="flex items-center gap-1.5">
                   <Calendar size={15} />
-                  {post.publishedAt ? formatDate(post.publishedAt) : ''}
+                  {post.publishedAt && (
+                    <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                  )}
                 </div>
+                {updatedAt && (
+                  <div className="flex items-center gap-1.5">
+                    <RefreshCw size={15} />
+                    <span>
+                      Diperbarui <time dateTime={updatedAt}>{formatDate(updatedAt)}</time>
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-center gap-1.5">
                   <User size={15} />
                   {post.author}
@@ -168,7 +178,7 @@ export default async function BlogPostPage({
               {content}
             </div>
           </div>
-        </div>
+        </article>
 
         {/* Author bio — driven by the Author singleton in Keystatic */}
         <div className="mt-8 bg-white rounded-2xl border border-[#E0EBF5] p-7 flex items-center gap-6">

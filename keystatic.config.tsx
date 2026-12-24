@@ -64,6 +64,11 @@ export default config({
           defaultValue: { kind: 'today' },
           validation: { isRequired: true },
         }),
+        updatedAt: fields.date({
+          label: 'Last Updated',
+          description:
+            'Opsional. Isi hanya jika isi artikel benar-benar diperbarui; tanggalnya tampil di artikel dan dibaca Google.',
+        }),
         author: fields.text({
           label: 'Author',
           defaultValue: 'Aditya Very Cleverina',

@@ -17,5 +17,7 @@ const markdocConfig = fields.markdoc.createMarkdocConfig({
 
 export function renderMarkdoc(node: Node): React.ReactNode {
   const renderableTree = Markdoc.transform(node, markdocConfig)
+  // Markdoc wraps the text in <article>, but the page's own <article> also holds the title and date.
+  if (Markdoc.Tag.isTag(renderableTree) && renderableTree.name === 'article') renderableTree.name = 'div'
   return Markdoc.renderers.react(renderableTree, React, { components: blockComponents })
 }

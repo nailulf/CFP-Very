@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { reader } from '@/lib/keystatic'
+import { revisionDate } from '@/lib/blog-structured-data'
 
 const BASE_URL = 'https://www.temantumbuh.com'
 
@@ -26,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter(({ entry }) => entry.published)
     .map(({ slug, entry }) => ({
       url: `${BASE_URL}/blog/${slug}`,
-      lastModified: entry.publishedAt ?? undefined,
+      lastModified: revisionDate(entry.publishedAt, entry.updatedAt) ?? entry.publishedAt ?? undefined,
     }))
 
   // ISO dates (YYYY-MM-DD) sort correctly as text.
