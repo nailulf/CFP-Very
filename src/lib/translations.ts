@@ -369,7 +369,7 @@ export const translations = {
         title: 'Pertanyaan yang Sering Ditanyakan',
         items: [
           { q: 'Apa itu perencanaan keuangan?', a: 'Perencanaan keuangan adalah proses menata pengelolaan keuangan secara tepat dan terarah untuk mencapai tujuan hidupmu atau keluargamu. Prosesnya mencakup penyusunan dan penerapan rencana keuangan yang dibuat khusus, karena kondisi dan tujuan setiap orang berbeda.' },
-          { q: 'Berapa biaya konsultasi keuangan?', a: 'Biaya disesuaikan dengan tahap hidup dan kompleksitas situasi keuanganmu. Paket Starter Rp500.000 (fresh graduate/single, 1 sesi 90 menit). Paket Family Rp1.000.000 (pasangan/keluarga muda, proses 2–3 minggu). Paket Comprehensive Rp2.000.000 (mapan/kompleks, proses ±1 bulan).', link: { label: 'Lihat harga dan jadwal terbaru', href: '/konsultasi/booking' } },
+          { q: 'Berapa biaya konsultasi keuangan?', a: 'Biaya disesuaikan dengan tahap hidup dan kompleksitas situasi keuanganmu. Paket Starter Rp500.000 (fresh graduate/single, 2 sesi: discovery dan rekomendasi). Paket Family Rp1.000.000 (pasangan/keluarga muda, proses 2–3 minggu). Paket Comprehensive Rp2.000.000 (mapan/kompleks, proses ±1 bulan).', link: { label: 'Lihat harga dan jadwal terbaru', href: '/konsultasi/booking' } },
           { q: 'Berapa banyak sesi konsultasi yang dijalani?', a: 'Ada 2 sesi: Discovery meeting dan recommendation meeting.' },
           { q: 'Bagaimana timeline konsultasinya?', a: 'Minggu 1 — Discovery Meeting. Minggu 2 — Penyampaian Data Keuangan. Minggu 3 — Recommendation Meeting.' },
           { q: 'Apakah konsultasi bisa bersama pasangan?', a: 'Bisa, sendiri maupun bersama pasangan, selama sesuai durasi dan layanan yang dipilih.' },
@@ -390,7 +390,7 @@ export const translations = {
           { week: 'Minggu 3', title: 'Recommendation Meeting', desc: 'Setelah analisis selesai, kita bertemu lagi membahas rekomendasi yang kami susun khusus untukmu.' },
         ],
         note: 'Setiap tahap dirancang agar kamu punya cukup waktu memahami setiap langkah, tanpa terburu-buru.',
-        starterNote: 'Paket Starter selesai dalam 1 sesi (90 menit), tanpa tahapan mingguan di atas.',
+        starterNote: 'Paket Starter lebih singkat, tetap dengan 2 sesi: discovery meeting, lalu sesi rekomendasi yang biasanya berlangsung 2–5 hari kemudian, tergantung kesiapan datamu.',
       },
       booking: {
         steps: { schedule: 'Jadwal', payment: 'Pembayaran', done: 'Konfirmasi' },
@@ -400,7 +400,7 @@ export const translations = {
           label: 'Pilih paket dan jadwal',
           popular: 'Paling Populer',
           items: [
-            { id: 'starter', name: 'Paket Starter', audience: 'Untuk fresh graduate atau kamu yang masih single', duration: '1 sesi (90 menit)', features: ['Budgeting & rencana arus kas', 'Rencana dana darurat', 'Strategi investasi dasar', 'Financial check-up dasar'] },
+            { id: 'starter', name: 'Paket Starter', audience: 'Untuk fresh graduate atau kamu yang masih single', duration: '2 sesi (discovery & rekomendasi)', features: ['Budgeting & rencana arus kas', 'Rencana dana darurat', 'Strategi investasi dasar', 'Financial check-up dasar'] },
             { id: 'family', name: 'Paket Family', audience: 'Untuk pasangan atau keluarga muda', duration: 'Proses 2–3 minggu', features: ['Cash flow & financial check-up keluarga', 'Perencanaan dana pendidikan anak', 'Dana darurat & strategi asuransi', 'Strategi investasi keluarga'] },
             { id: 'comprehensive', name: 'Paket Comprehensive', audience: 'Untuk kamu yang sudah mapan atau punya situasi keuangan kompleks', duration: 'Proses ± 1 bulan', features: ['Financial plan lengkap (6 pos)', 'Strategi pajak & pensiun', 'Estate planning (rencana waris)', 'Review portofolio investasi menyeluruh'] },
           ],
@@ -1028,7 +1028,7 @@ export const translations = {
         title: 'Frequently Asked Questions',
         items: [
           { q: 'What is financial planning?', a: 'Financial planning is the process of organizing your finances in a precise and purposeful way to achieve your or your family’s life goals. The process involves building and implementing a tailored financial plan, because everyone’s situation and goals are different.' },
-          { q: 'How much does a financial consultation cost?', a: 'The fee is matched to your life stage and the complexity of your financial situation. Starter package Rp500,000 (fresh graduate/single, one 90-minute session). Family package Rp1,000,000 (couples/young families, 2–3 week process). Comprehensive package Rp2,000,000 (established/complex, around 1 month process).', link: { label: 'See current prices and schedule', href: '/konsultasi/booking' } },
+          { q: 'How much does a financial consultation cost?', a: 'The fee is matched to your life stage and the complexity of your financial situation. Starter package Rp500,000 (fresh graduate/single, 2 sessions: discovery and recommendation). Family package Rp1,000,000 (couples/young families, 2–3 week process). Comprehensive package Rp2,000,000 (established/complex, around 1 month process).', link: { label: 'See current prices and schedule', href: '/konsultasi/booking' } },
           { q: 'How many consultation sessions are involved?', a: 'There are 2 sessions: an discovery meeting and a recommendation meeting.' },
           { q: 'What is the consultation timeline?', a: 'Week 1 — Discovery Meeting. Week 2 — Submitting Financial Data. Week 3 — Recommendation Meeting.' },
           { q: 'Can the consultation be done together with my partner?', a: 'Yes, alone or together with your partner, as long as it fits the duration and service you choose.' },
@@ -1049,7 +1049,7 @@ export const translations = {
           { week: 'Week 3', title: 'Recommendation Meeting', desc: 'Once the analysis is complete, we meet again to go over the recommendations we’ve prepared specifically for you.' },
         ],
         note: 'Each stage is designed to give you enough time to understand every step, without feeling rushed.',
-        starterNote: 'The Starter Package is completed in 1 session (90 minutes), without the weekly stages above.',
+        starterNote: 'The Starter Package is shorter, still with 2 sessions: a discovery meeting, then a recommendation session, usually 2–5 days later, depending on when your data is ready.',
       },
       booking: {
         steps: { schedule: 'Schedule', payment: 'Payment', done: 'Confirmation' },
@@ -1059,7 +1059,7 @@ export const translations = {
           label: 'Choose a package and time',
           popular: 'Most Popular',
           items: [
-            { id: 'starter', name: 'Starter Package', audience: 'For fresh graduates or if you’re still single', duration: '1 session (90 minutes)', features: ['Budgeting & cash flow plan', 'Emergency fund plan', 'Basic investment strategy', 'Basic financial check-up'] },
+            { id: 'starter', name: 'Starter Package', audience: 'For fresh graduates or if you’re still single', duration: '2 sessions (discovery & recommendation)', features: ['Budgeting & cash flow plan', 'Emergency fund plan', 'Basic investment strategy', 'Basic financial check-up'] },
             { id: 'family', name: 'Family Package', audience: 'For couples or young families', duration: '2–3 week process', features: ['Family cash flow & financial check-up', 'Children’s education fund planning', 'Emergency fund & insurance strategy', 'Family investment strategy'] },
             { id: 'comprehensive', name: 'Comprehensive Package', audience: 'For those who are established or have a complex financial situation', duration: '± 1 month process', features: ['Complete financial plan (6 areas)', 'Tax & retirement strategy', 'Estate planning', 'Full investment portfolio review'] },
           ],
