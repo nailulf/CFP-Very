@@ -22,7 +22,7 @@ export default config({
         name: fields.text({
           label: 'Name',
           validation: { isRequired: true },
-          defaultValue: 'Aditya V.C.',
+          defaultValue: 'Aditya Very Cleverina',
         }),
         credential: fields.text({
           label: 'Credential / Title',
@@ -66,7 +66,7 @@ export default config({
         }),
         author: fields.text({
           label: 'Author',
-          defaultValue: 'Aditya V.C.',
+          defaultValue: 'Aditya Very Cleverina',
           validation: { isRequired: true },
         }),
         category: fields.select({
