@@ -186,17 +186,19 @@ export function FinancialCTA({
   buttonText?: string
   href?: string
 }) {
+  // `!` because the article wrapper styles every p and a inside it.
   return (
     <div className="my-8 rounded-2xl overflow-hidden">
       <div
         className="p-8 text-white text-center"
         style={{ background: 'linear-gradient(180deg, #205781, #4F9DA6)' }}
       >
-        <p className="text-xl font-extrabold mb-2 tracking-tight">{heading}</p>
-        {body && <p className="text-sm opacity-90 mb-6 max-w-sm mx-auto">{body}</p>}
+        <p className="text-xl font-extrabold text-white! mb-2! tracking-tight">{heading}</p>
+        {body && <p className="text-sm text-white! opacity-90 mb-6! max-w-sm mx-auto">{body}</p>}
         <a
           href={href}
-          className="inline-block bg-[#f79d35] text-white rounded-full px-7 py-3 font-semibold text-sm shadow-lg hover:opacity-90 transition-opacity no-underline"
+          {...(/^https?:/.test(href) && { target: '_blank', rel: 'noopener noreferrer' })}
+          className="inline-block bg-[#f79d35] text-white! rounded-full px-7 py-3 font-semibold text-sm shadow-lg hover:opacity-90 transition-opacity no-underline!"
         >
           {buttonText}
         </a>
