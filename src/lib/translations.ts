@@ -531,7 +531,7 @@ export const translations = {
       meta: {
         title: 'In House Training Keuangan Pribadi Karyawan',
         description:
-          'Pelatihan personal finance untuk karyawan dan kelompok: mengatur gaji, investasi, pinjol, dan pensiun. Online atau tatap muka, bersama trainer CFP®.',
+          'Personal finance training untuk karyawan dan kelompok: mengatur gaji, investasi, pinjol, dan pensiun. Online atau tatap muka, bersama trainer CFP®.',
       },
       hero: {
         eyebrow: 'IN HOUSE TRAINING PERSONAL FINANCE',
@@ -562,7 +562,7 @@ export const translations = {
         eyebrow: 'TOPIK PROGRAM',
         title: 'Topik Pelatihan Keuangan Karyawan',
         subtitle:
-          'Setiap materi kami susun lewat riset mendalam dan dibawakan oleh trainer bersertifikasi CFP®, dengan gaya penyampaian yang ringan dan interaktif — bukan presentasi satu arah.',
+          'Setiap materi personal finance training kami susun lewat riset mendalam dan dibawakan oleh trainer bersertifikasi CFP®, dengan gaya penyampaian yang ringan dan interaktif — bukan presentasi satu arah.',
         items: [
           { title: 'Manajemen Keuangan Pribadi Karyawan', desc: 'Materi disampaikan dengan bahasa yang mudah dipahami dan langsung bisa diterapkan. Ringan, interaktif, dan engaging, supaya karyawan benar-benar terbawa sampai akhir sesi.' },
           { title: 'Perencanaan Keuangan Menuju Pensiun', desc: 'Mencakup studi kasus dan strategi persiapan pensiun yang kami riset secara mendalam, supaya karyawanmu bisa merencanakan masa pensiun dengan lebih tenang dan terarah.' },
@@ -646,7 +646,7 @@ export const translations = {
         eyebrow: 'FAQ',
         title: 'Pertanyaan Seputar In House Training Keuangan',
         items: [
-          { q: 'Apa itu program in house training keuangan Teman Tumbuh?', a: 'Program edukasi finansial yang kami bawakan langsung untuk karyawan di perusahaanmu, baik secara tatap muka maupun online. Materinya kami sesuaikan dengan profil karyawan dan tujuan tim HR/L&D, supaya benar-benar relevan dengan kebutuhan timmu.' },
+          { q: 'Apa itu program in house training keuangan Teman Tumbuh?', a: 'Program personal finance training, atau pelatihan keuangan pribadi, yang kami bawakan langsung untuk karyawan di perusahaanmu, baik secara tatap muka maupun online. Materinya kami sesuaikan dengan profil karyawan dan tujuan tim HR/L&D, supaya benar-benar relevan dengan kebutuhan timmu.' },
           { q: 'Apakah materinya bisa disesuaikan dengan kebutuhan perusahaan kami?', a: 'Bisa. Sebelum sesi, kami diskusi dulu bareng tim HR untuk memahami profil karyawan dan objektif yang ingin dicapai. Dari situ, kami susun materi yang paling pas, jadi bukan paket seragam untuk semua perusahaan.' },
           { q: 'Siapa yang akan membawakan trainingnya?', a: 'Sesi dibawakan oleh Perencana Keuangan bersertifikasi CFP®, sehingga materi yang disampaikan kredibel dan teruji, namun tetap dikemas ringan dan mudah dicerna.' },
           { q: 'Berapa lama durasi satu sesi training?', a: 'Durasi fleksibel dan bisa disesuaikan, mulai dari webinar singkat satu sesi hingga rangkaian education series. Kami bantu rekomendasikan format yang paling sesuai dengan kebutuhan dan ketersediaan waktu timmu.' },
@@ -1221,7 +1221,7 @@ export const translations = {
         eyebrow: 'TRAINING TOPICS',
         title: 'Employee Financial Training Topics',
         subtitle:
-          'Every module is built on in-depth research and delivered by certified CFP® trainers, with a light, interactive style — never a one-way presentation.',
+          'Every personal finance training module is built on in-depth research and delivered by certified CFP® trainers, with a light, interactive style — never a one-way presentation.',
         items: [
           { title: 'Employee Personal Finance Management', desc: 'Delivered in plain language that’s easy to grasp and ready to apply. Light, interactive, and engaging, so employees stay with it all the way to the end of the session.' },
           { title: 'Financial Planning Toward Retirement', desc: 'Includes deeply researched case studies and retirement preparation strategies, so your employees can plan for retirement with more peace of mind and direction.' },
@@ -1305,7 +1305,7 @@ export const translations = {
         eyebrow: 'FAQ',
         title: 'Questions About In-House Financial Training',
         items: [
-          { q: 'What is Teman Tumbuh’s in-house financial training program?', a: 'A financial education program we deliver directly to employees at your company, either in person or online. The material is tailored to your employee profile and the goals of your HR/L&D team, so it’s genuinely relevant to your team’s needs.' },
+          { q: 'What is Teman Tumbuh’s in-house financial training program?', a: 'A personal finance training program we deliver directly to employees at your company, either in person or online. The material is tailored to your employee profile and the goals of your HR/L&D team, so it’s genuinely relevant to your team’s needs.' },
           { q: 'Can the material be tailored to our company’s needs?', a: 'Yes. Before the session, we discuss with your HR team to understand the employee profile and the objectives you want to achieve. From there we build the most fitting material — not a one-size-fits-all package.' },
           { q: 'Who will deliver the training?', a: 'Sessions are led by certified CFP® Financial Planners, so the material is credible and proven, yet still delivered in a way that’s light and easy to digest.' },
           { q: 'How long is one training session?', a: 'Duration is flexible and adjustable — from a short single-session webinar to a full education series. We’ll help recommend the format that best fits your team’s needs and availability.' },
