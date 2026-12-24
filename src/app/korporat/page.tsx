@@ -13,7 +13,7 @@ import { pageMetadata } from '@/lib/page-metadata';
 
 export const metadata: Metadata = pageMetadata({
   path: '/korporat',
-  image: '/korporat/opengraph-image',
+  image: '/korporat/opengraph-image.jpg',
   // Search results show Indonesian only, the language of the page HTML.
   title: translations.id.korporat.meta.title,
   description: translations.id.korporat.meta.description,

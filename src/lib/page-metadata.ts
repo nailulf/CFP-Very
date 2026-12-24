@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { SITE_NAME } from './structured-data';
 
-// Card from src/app/opengraph-image.tsx.
-export const DEFAULT_SHARE_IMAGE = { url: '/opengraph-image', width: 1200, height: 630 };
+// Card from src/app/opengraph-image.jpg.
+export const DEFAULT_SHARE_IMAGE = { url: '/opengraph-image.jpg', width: 1200, height: 630 };
 
 /**
  * Search and link-preview metadata for a public page. Use it on every public
