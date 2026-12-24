@@ -8,9 +8,9 @@ import { KonsultasiFAQ } from '@/components/sections/konsultasi/KonsultasiFAQ';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/konsultasi' },
-  title: 'Konsultasi Keuangan Pribadi',
+  title: 'Konsultasi Keuangan Pribadi & Keluarga',
   description:
-    'Konsultasi 1-on-1 bersama Perencana Keuangan bersertifikat untuk memetakan kondisi keuanganmu dan menyusun strategi yang sesuai dengan tujuanmu.',
+    'Konsultasi 1-on-1 dengan perencana keuangan CFP® untuk pribadi, pasangan, dan keluarga. Petakan kondisi keuanganmu, lalu susun strategi sesuai tujuanmu.',
 };
 
 export default function KonsultasiPage() {

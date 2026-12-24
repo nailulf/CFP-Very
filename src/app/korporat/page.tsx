@@ -1,5 +1,6 @@
 import React from 'react';
 import { Metadata } from 'next';
+import { translations } from '@/lib/translations';
 import { KorporatHero } from '@/components/sections/korporat/KorporatHero';
 import { MengapaFinancialWellness } from '@/components/sections/korporat/MengapaFinancialWellness';
 import { TopikProgram } from '@/components/sections/korporat/TopikProgram';
@@ -11,9 +12,9 @@ import { KorporatFinalCTA } from '@/components/sections/korporat/KorporatFinalCT
 
 export const metadata: Metadata = {
   alternates: { canonical: '/korporat' },
-  title: 'Corporate Training & Employee Financial Wellness',
-  description:
-    'Program in-house training keuangan untuk karyawan — dibawakan oleh Perencana Keuangan bersertifikasi CFP®, dengan materi yang ringan, relevan, dan bisa langsung dipraktikkan.',
+  // Search results show Indonesian only, the language of the page HTML.
+  title: translations.id.korporat.meta.title,
+  description: translations.id.korporat.meta.description,
 };
 
 export default function KorporatPage() {

@@ -25,13 +25,18 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
 });
 
+// The homepage's title and description, and the fallback for pages without their own.
+const SITE_TITLE = "TemanTumbuh: Pelatihan & Konsultasi Keuangan Bersama CFP®";
+const SITE_DESCRIPTION =
+  "Aditya Very Cleverina, CFP®, perencana keuangan untuk pelatihan keuangan karyawan serta konsultasi pribadi, pasangan, dan keluarga.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.temantumbuh.com"),
   title: {
-    default: "Aditya Very Cleverina CFP | Personal Finance Coach | Perencana Keuangan",
+    default: SITE_TITLE,
     template: "%s | TemanTumbuh",
   },
-  description: "Personal finance training, digital products & 1-on-1 sessions that actually make sense — no boring jargon, just real clarity.",
+  description: SITE_DESCRIPTION,
   // No canonical here: child pages inherit it, which would mark them all as
   // copies of the homepage. Each public page sets its own.
   robots: {
@@ -50,8 +55,8 @@ export const metadata: Metadata = {
     siteName: "TemanTumbuh",
     locale: "id_ID",
     url: "https://www.temantumbuh.com",
-    title: "Aditya Very Cleverina CFP | Personal Finance Coach | Perencana Keuangan",
-    description: "Personal finance training, digital products & 1-on-1 sessions that actually make sense — no boring jargon, just real clarity.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
