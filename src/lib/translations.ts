@@ -535,9 +535,9 @@ export const translations = {
       },
       hero: {
         eyebrow: 'IN HOUSE TRAINING PERSONAL FINANCE',
-        title: 'Pelatihan Keuangan Pribadi untuk Karyawan yang Bisa Langsung Dipraktikkan',
+        title: 'Tingkatkan Kesejahteraan Karyawan lewat Pelatihan Keuangan Pribadi',
         subtitle:
-          'Tingkatkan literasi keuangan timmu lewat in house training personal finance dari TemanTumbuh, untuk kelompok kecil maupun seluruh karyawan. Materinya ringan, relevan, dan disesuaikan dengan kebutuhan perusahaanmu.',
+          'Karyawan yang tenang soal keuangan cenderung lebih fokus, produktif, dan loyal. Lewat program in-house training TemanTumbuh, kami bantu timmu memahami uang dengan cara yang ringan, relevan, dan bisa langsung dipraktikkan.',
         cta: 'Hubungi Kami',
         badges: [
           'Mendorong employee engagement',
@@ -1194,9 +1194,9 @@ export const translations = {
       },
       hero: {
         eyebrow: 'IN-HOUSE PERSONAL FINANCE TRAINING',
-        title: 'Personal Finance Training Your Employees Can Use Right Away',
+        title: 'Boost Employee Wellbeing through Personal Finance Training',
         subtitle:
-          'Build your team’s financial literacy with TemanTumbuh’s in-house personal finance training, for small groups or your entire workforce. The material is light, relevant, and tailored to your company’s needs.',
+          'Employees who feel at ease about money tend to be more focused, productive, and loyal. Through TemanTumbuh’s in-house training, we help your team understand money in a way that’s light, relevant, and immediately practical.',
         cta: 'Request a Training Program',
         badges: [
           'Boosts employee engagement',
