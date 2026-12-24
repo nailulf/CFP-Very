@@ -7,6 +7,7 @@ import { AlurKonsultasi } from '@/components/sections/konsultasi/AlurKonsultasi'
 import { KonsultasiFAQ } from '@/components/sections/konsultasi/KonsultasiFAQ';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/konsultasi' },
   title: 'Konsultasi Keuangan Pribadi',
   description:
     'Konsultasi 1-on-1 bersama Perencana Keuangan bersertifikat untuk memetakan kondisi keuanganmu dan menyusun strategi yang sesuai dengan tujuanmu.',

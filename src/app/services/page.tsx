@@ -5,6 +5,7 @@ import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/services' },
   title: "Layanan",
   description: "Jelajahi layanan perencanaan keuangan kami termasuk konsultasi, template pelacak, dan perencanaan komprehensif.",
 };

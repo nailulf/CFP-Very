@@ -1,5 +1,10 @@
+import type { Metadata } from 'next'
 import { reader, CATEGORY_LABELS, formatDate } from '@/lib/keystatic'
 import BlogListClient, { type BlogPost } from './BlogListClient'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/blog' },
+}
 
 // Statically generated at build time — content is committed to git,
 // so a redeploy is required to publish new posts regardless.
