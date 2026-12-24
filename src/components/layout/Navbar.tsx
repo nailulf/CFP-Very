@@ -17,6 +17,8 @@ export const Navbar: React.FC = () => {
   const t = translations[lang].navbar;
   const normalizeHref = (href: string) => (href.startsWith('#') ? `/${href}` : href);
 
+  // Closed menus stay in the HTML, hidden with CSS, so that search engines can
+  // follow their links from every page.
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#E0EFF5]">
       <div className="mx-auto w-full max-w-screen-xl px-5 sm:px-10 lg:px-20">
@@ -55,22 +57,20 @@ export const Navbar: React.FC = () => {
                 {t.servicesMenu.label}
                 <ChevronDown size={15} className={`transition-transform ${servicesOpen ? 'rotate-180' : ''}`} />
               </button>
-              {servicesOpen && (
-                <div className="absolute left-0 top-full pt-3">
-                  <div className="w-64 rounded-2xl border border-[#E0EFF5] bg-white p-2 shadow-[0_12px_32px_rgba(0,0,0,0.10)]">
-                    {t.servicesMenu.items.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="block rounded-xl px-4 py-3 text-[14px] font-medium text-[#6D6C6A] hover:bg-[#F0F7FA] hover:text-[#205781] transition-colors"
-                        onClick={() => setServicesOpen(false)}
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                  </div>
+              <div className={`absolute left-0 top-full pt-3 ${servicesOpen ? '' : 'hidden'}`}>
+                <div className="w-64 rounded-2xl border border-[#E0EFF5] bg-white p-2 shadow-[0_12px_32px_rgba(0,0,0,0.10)]">
+                  {t.servicesMenu.items.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="block rounded-xl px-4 py-3 text-[14px] font-medium text-[#6D6C6A] hover:bg-[#F0F7FA] hover:text-[#205781] transition-colors"
+                      onClick={() => setServicesOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
                 </div>
-              )}
+              </div>
             </div>
 
             {t.links.map((link) => (
@@ -104,53 +104,49 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden bg-white border-t border-[#E0EFF5] px-5 py-6 flex flex-col gap-5">
-          {/* Services group */}
-          <div className="flex flex-col gap-3">
-            <button
-              type="button"
-              className="inline-flex items-center justify-between text-[15px] font-medium text-[#6D6C6A] hover:text-[#1A1918] transition-colors"
-              aria-expanded={mobileServicesOpen}
-              onClick={() => setMobileServicesOpen((v) => !v)}
-            >
-              {t.servicesMenu.label}
-              <ChevronDown size={18} className={`transition-transform ${mobileServicesOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {mobileServicesOpen && (
-              <div className="flex flex-col gap-3 pl-4 border-l-2 border-[#E0EFF5]">
-                {t.servicesMenu.items.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="text-[14px] font-medium text-[#6D6C6A] hover:text-[#205781] transition-colors"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            )}
+      <div className={`md:hidden bg-white border-t border-[#E0EFF5] px-5 py-6 flex-col gap-5 ${isOpen ? 'flex' : 'hidden'}`}>
+        {/* Services group */}
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            className="inline-flex items-center justify-between text-[15px] font-medium text-[#6D6C6A] hover:text-[#1A1918] transition-colors"
+            aria-expanded={mobileServicesOpen}
+            onClick={() => setMobileServicesOpen((v) => !v)}
+          >
+            {t.servicesMenu.label}
+            <ChevronDown size={18} className={`transition-transform ${mobileServicesOpen ? 'rotate-180' : ''}`} />
+          </button>
+          <div className={`flex-col gap-3 pl-4 border-l-2 border-[#E0EFF5] ${mobileServicesOpen ? 'flex' : 'hidden'}`}>
+            {t.servicesMenu.items.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="text-[14px] font-medium text-[#6D6C6A] hover:text-[#205781] transition-colors"
+                onClick={() => setIsOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
-
-          {t.links.map((link) => (
-            <Link
-              key={link.href}
-              href={normalizeHref(link.href)}
-              className="text-[15px] font-medium text-[#6D6C6A] hover:text-[#1A1918] transition-colors"
-              onClick={() => setIsOpen(false)}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <LanguageSwitcher />
-          <a href="https://wa.me/6281806484635" target="_blank" rel="noopener noreferrer">
-            <Button size="sm" fullWidth onClick={() => setIsOpen(false)}>
-              {t.cta}
-            </Button>
-          </a>
         </div>
-      )}
+
+        {t.links.map((link) => (
+          <Link
+            key={link.href}
+            href={normalizeHref(link.href)}
+            className="text-[15px] font-medium text-[#6D6C6A] hover:text-[#1A1918] transition-colors"
+            onClick={() => setIsOpen(false)}
+          >
+            {link.label}
+          </Link>
+        ))}
+        <LanguageSwitcher />
+        <a href="https://wa.me/6281806484635" target="_blank" rel="noopener noreferrer">
+          <Button size="sm" fullWidth onClick={() => setIsOpen(false)}>
+            {t.cta}
+          </Button>
+        </a>
+      </div>
     </header>
   );
 };

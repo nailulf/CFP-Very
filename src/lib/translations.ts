@@ -303,7 +303,7 @@ export const translations = {
           links: [
             { label: 'Konsultasi Keuangan', href: '/#services' },
             { label: 'Produk Digital', href: '/#services' },
-            { label: 'Sesi Pelatihan Kelompok', href: '/#services' },
+            { label: 'Sesi Pelatihan Kelompok', href: '/korporat' },
             { label: 'Financial Health Check', href: '/financial-health-check' },
           ],
         },
@@ -962,7 +962,7 @@ export const translations = {
           links: [
             { label: 'Finance Consultation', href: '/#services' },
             { label: 'Digital Products', href: '/#services' },
-            { label: 'Group Training Sessions', href: '/#services' },
+            { label: 'Group Training Sessions', href: '/korporat' },
             { label: 'Financial Health Check', href: '/financial-health-check' },
           ],
         },
