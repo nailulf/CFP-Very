@@ -3,12 +3,13 @@ import { Metadata } from 'next';
 import { CheckCircle, Calendar, ArrowRight } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
+import { pageMetadata } from '@/lib/page-metadata';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/services' },
+export const metadata: Metadata = pageMetadata({
+  path: '/services',
   title: "Layanan",
   description: "Jelajahi layanan perencanaan keuangan kami termasuk konsultasi, template pelacak, dan perencanaan komprehensif.",
-};
+});
 
 const servicesList = [
   {

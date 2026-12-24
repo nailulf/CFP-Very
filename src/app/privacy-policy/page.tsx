@@ -1,10 +1,13 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/page-metadata';
 
-export const metadata = {
-  alternates: { canonical: '/privacy-policy' },
+export const metadata: Metadata = pageMetadata({
+  path: '/privacy-policy',
   title: 'Privacy Policy',
   description: 'Privacy Policy for temantumbuh.com — how we collect, use, and protect your information.',
-};
+  locale: 'en_US',
+});
 
 export default function PrivacyPolicyPage() {
   const lastUpdated = 'June 1, 2026';

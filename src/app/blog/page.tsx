@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
 import { reader, CATEGORY_LABELS, formatDate } from '@/lib/keystatic'
 import BlogListClient, { type BlogPost } from './BlogListClient'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/blog' },
+export const metadata: Metadata = pageMetadata({
+  path: '/blog',
   title: 'Artikel Keuangan Pribadi & Keluarga',
   description:
     'Artikel tentang mengatur gaji, budgeting, investasi, pajak, dan pensiun. Ditulis dengan bahasa sederhana oleh perencana keuangan bersertifikat CFP®.',
-}
+})
 
 // Statically generated at build time — content is committed to git,
 // so a redeploy is required to publish new posts regardless.

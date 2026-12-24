@@ -537,7 +537,7 @@ export const translations = {
         eyebrow: 'IN HOUSE TRAINING PERSONAL FINANCE',
         title: 'Tingkatkan Kesejahteraan Karyawan lewat Pelatihan Keuangan Pribadi',
         subtitle:
-          'Karyawan yang tenang soal keuangan cenderung lebih fokus, produktif, dan loyal. Lewat program in-house training TemanTumbuh, kami bantu timmu memahami uang dengan cara yang ringan, relevan, dan bisa langsung dipraktikkan.',
+          'Karyawan yang tenang soal keuangan cenderung lebih fokus, produktif, dan loyal. Lewat program in-house training Teman Tumbuh, kami bantu timmu memahami uang dengan cara yang ringan, relevan, dan bisa langsung dipraktikkan.',
         cta: 'Hubungi Kami',
         badges: [
           'Mendorong employee engagement',
@@ -646,7 +646,7 @@ export const translations = {
         eyebrow: 'FAQ',
         title: 'Pertanyaan Seputar In House Training Keuangan',
         items: [
-          { q: 'Apa itu program in house training keuangan TemanTumbuh?', a: 'Program edukasi finansial yang kami bawakan langsung untuk karyawan di perusahaanmu, baik secara tatap muka maupun online. Materinya kami sesuaikan dengan profil karyawan dan tujuan tim HR/L&D, supaya benar-benar relevan dengan kebutuhan timmu.' },
+          { q: 'Apa itu program in house training keuangan Teman Tumbuh?', a: 'Program edukasi finansial yang kami bawakan langsung untuk karyawan di perusahaanmu, baik secara tatap muka maupun online. Materinya kami sesuaikan dengan profil karyawan dan tujuan tim HR/L&D, supaya benar-benar relevan dengan kebutuhan timmu.' },
           { q: 'Apakah materinya bisa disesuaikan dengan kebutuhan perusahaan kami?', a: 'Bisa. Sebelum sesi, kami diskusi dulu bareng tim HR untuk memahami profil karyawan dan objektif yang ingin dicapai. Dari situ, kami susun materi yang paling pas, jadi bukan paket seragam untuk semua perusahaan.' },
           { q: 'Siapa yang akan membawakan trainingnya?', a: 'Sesi dibawakan oleh Perencana Keuangan bersertifikasi CFP®, sehingga materi yang disampaikan kredibel dan teruji, namun tetap dikemas ringan dan mudah dicerna.' },
           { q: 'Berapa lama durasi satu sesi training?', a: 'Durasi fleksibel dan bisa disesuaikan, mulai dari webinar singkat satu sesi hingga rangkaian education series. Kami bantu rekomendasikan format yang paling sesuai dengan kebutuhan dan ketersediaan waktu timmu.' },
@@ -1196,7 +1196,7 @@ export const translations = {
         eyebrow: 'IN-HOUSE PERSONAL FINANCE TRAINING',
         title: 'Boost Employee Wellbeing through Personal Finance Training',
         subtitle:
-          'Employees who feel at ease about money tend to be more focused, productive, and loyal. Through TemanTumbuh’s in-house training, we help your team understand money in a way that’s light, relevant, and immediately practical.',
+          'Employees who feel at ease about money tend to be more focused, productive, and loyal. Through Teman Tumbuh’s in-house training, we help your team understand money in a way that’s light, relevant, and immediately practical.',
         cta: 'Request a Training Program',
         badges: [
           'Boosts employee engagement',
@@ -1305,7 +1305,7 @@ export const translations = {
         eyebrow: 'FAQ',
         title: 'Questions About In-House Financial Training',
         items: [
-          { q: 'What is TemanTumbuh’s in-house financial training program?', a: 'A financial education program we deliver directly to employees at your company, either in person or online. The material is tailored to your employee profile and the goals of your HR/L&D team, so it’s genuinely relevant to your team’s needs.' },
+          { q: 'What is Teman Tumbuh’s in-house financial training program?', a: 'A financial education program we deliver directly to employees at your company, either in person or online. The material is tailored to your employee profile and the goals of your HR/L&D team, so it’s genuinely relevant to your team’s needs.' },
           { q: 'Can the material be tailored to our company’s needs?', a: 'Yes. Before the session, we discuss with your HR team to understand the employee profile and the objectives you want to achieve. From there we build the most fitting material — not a one-size-fits-all package.' },
           { q: 'Who will deliver the training?', a: 'Sessions are led by certified CFP® Financial Planners, so the material is credible and proven, yet still delivered in a way that’s light and easy to digest.' },
           { q: 'How long is one training session?', a: 'Duration is flexible and adjustable — from a short single-session webinar to a full education series. We’ll help recommend the format that best fits your team’s needs and availability.' },
