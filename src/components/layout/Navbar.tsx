@@ -40,7 +40,7 @@ export const Navbar: React.FC = () => {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden desktop:flex items-center gap-8">
             {/* Services dropdown */}
             <div
               className="relative"
@@ -85,7 +85,7 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Desktop right: switcher + CTA */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden desktop:flex items-center gap-3">
             <LanguageSwitcher />
             <a href="https://wa.me/6281806484635" target="_blank" rel="noopener noreferrer">
               <Button size="sm">{t.cta}</Button>
@@ -94,7 +94,7 @@ export const Navbar: React.FC = () => {
 
           {/* Mobile Toggle */}
           <button
-            className="md:hidden p-2 text-[#6D6C6A]"
+            className="desktop:hidden p-2 text-[#6D6C6A]"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
@@ -104,7 +104,7 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Mobile Menu */}
-      <div className={`md:hidden bg-white border-t border-[#E0EFF5] px-5 py-6 flex-col gap-5 ${isOpen ? 'flex' : 'hidden'}`}>
+      <div className={`desktop:hidden bg-white border-t border-[#E0EFF5] px-5 sm:px-10 py-6 flex-col gap-5 ${isOpen ? 'flex' : 'hidden'}`}>
         {/* Services group */}
         <div className="flex flex-col gap-3">
           <button
@@ -140,7 +140,9 @@ export const Navbar: React.FC = () => {
             {link.label}
           </Link>
         ))}
-        <LanguageSwitcher />
+        <div className="self-start">
+          <LanguageSwitcher />
+        </div>
         <a href="https://wa.me/6281806484635" target="_blank" rel="noopener noreferrer">
           <Button size="sm" fullWidth onClick={() => setIsOpen(false)}>
             {t.cta}

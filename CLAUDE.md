@@ -345,7 +345,7 @@ any of these ids breaks navigation site-wide:
 
 | id | Section | Linked from |
 |----|---------|-------------|
-| `services` | `HomeServices.tsx` | footer x3, hero CTA, problem CTA |
+| `services` | `HomeServices.tsx` | footer x3, problem CTA |
 | `testimoni` | `Testimonials.tsx` | navbar, footer |
 
 `#about` and `#how-it-works` no longer exist — those sections were removed
