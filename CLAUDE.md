@@ -241,6 +241,7 @@ src/
     api/
       admin/                          # bookings, availability + package settings, quotation (save, delete, PDF/Word export)
       konsultasi/                     # book, payment status + webhook, payment proof
+      korporat/inquiry/                # corporate training request, emailed to the team
       contact/route.ts
       health-check-lead/route.ts
       invoice/[id]/route.ts

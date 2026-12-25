@@ -17,6 +17,8 @@ export type MailInput = {
   subject: string;
   html: string;
   text: string;
+  /** Where replies go, when not to the sending account. */
+  replyTo?: string;
 };
 
 const FROM_NAME = process.env.MAIL_FROM_NAME || 'Teman Tumbuh';
@@ -55,6 +57,7 @@ export async function sendMail(input: MailInput): Promise<boolean> {
     await transporter().sendMail({
       from: `"${FROM_NAME}" <${process.env.GMAIL_USER}>`,
       to: input.to,
+      replyTo: input.replyTo,
       subject: input.subject,
       text: input.text,
       html: input.html,
