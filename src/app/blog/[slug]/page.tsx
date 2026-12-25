@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ArrowLeft, Calendar, RefreshCw, User, Share2, Tag } from 'lucide-react'
@@ -183,9 +184,11 @@ export default async function BlogPostPage({
         {/* Author bio — driven by the Author singleton in Keystatic */}
         <div className="mt-8 bg-white rounded-2xl border border-[#E0EBF5] p-7 flex items-center gap-6">
           <div className="w-16 h-16 rounded-full bg-[#E0EBF5] overflow-hidden shrink-0">
-            <img
+            <Image
               src={author.photo}
               alt={author.name}
+              width={128}
+              height={128}
               className="w-full h-full object-cover"
             />
           </div>

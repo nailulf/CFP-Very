@@ -20,10 +20,10 @@ export default async function BookingsPage() {
   }
 
   return (
-    <main className="bg-[#F0F7FA] min-h-screen px-6 py-16">
+    <div className="bg-[#F0F7FA] min-h-screen px-6 py-16">
       <div className="max-w-6xl mx-auto">
         <BookingsTable initial={bookings} initialError={error} />
       </div>
-    </main>
+    </div>
   );
 }
