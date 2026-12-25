@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = 'June 1, 2026';
+  const lastUpdated = 'December 25, 2026';
   const siteName = 'Teman Tumbuh';
   const siteUrl = 'https://temantumbuh.com';
   const contactEmail = 'adityacleverina@gmail.com';
@@ -47,6 +47,7 @@ export default function PrivacyPolicyPage() {
             <p className="text-[15px] text-[#1A1918] leading-[1.7]">We may collect the following types of information:</p>
             <ul className="list-disc pl-6 space-y-2 text-[15px] text-[#1A1918] leading-[1.7]">
               <li><strong>Information you provide voluntarily</strong> — such as your name and email address when you fill out a contact form, subscribe to a newsletter, or request a consultation.</li>
+              <li><strong>Financial Health Check answers</strong> — your marital status, dependents, work, income, spending, savings, assets, debts and insurance, together with the result. We store them only if you leave your contact and agree. We use them to show steps that fit you and to contact you about your result.</li>
               <li><strong>Usage data</strong> — such as your IP address, browser type, pages visited, time spent on pages, and referring URLs, collected automatically when you visit our site.</li>
               <li><strong>Cookies and tracking data</strong> — small data files placed on your device by our site and third-party services (see Section 4).</li>
             </ul>

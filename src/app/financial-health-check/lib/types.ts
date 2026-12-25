@@ -1,78 +1,57 @@
-export interface SectionA {
-  age: number | '';
-  maritalStatus: 'Lajang' | 'Menikah' | 'Cerai' | '';
-  dependents: number | '';
-  jobStatus: 'Karyawan' | 'PNS-TNI-Polri' | 'Wirausaha' | 'Freelancer' | 'Belum Bekerja' | '';
-}
+export const MARITAL_STATUSES = ['single', 'married', 'divorced'] as const;
+export const JOB_STATUSES = ['employee', 'civilServant', 'business', 'freelancer', 'notWorking'] as const;
+export const HEALTH_INSURANCES = ['bpjs', 'bpjsPrivate', 'private', 'none'] as const;
 
-export interface SectionB {
-  primaryIncome: number;
-  sideIncome: number;
-  passiveIncome: number;
-}
+export type MaritalStatus = (typeof MARITAL_STATUSES)[number];
+export type JobStatus = (typeof JOB_STATUSES)[number];
+export type HealthInsurance = (typeof HEALTH_INSURANCES)[number];
 
-export interface SectionC {
-  basicNeeds: number;
-  transportation: number;
+/** Everything the visitor fills in. Amounts are whole rupiah. */
+export interface Answers {
+  maritalStatus: MaritalStatus;
+  /** 4 means "4 or more". */
+  dependents: number;
+  jobStatus: JobStatus;
+  /** Per month. */
+  income: number;
+  /** Per month, without debt instalments. */
+  livingCosts: number;
   debtPayment: number;
-  insurancePremium: number;
-  otherExpenses: number;
-}
-
-export interface SectionD {
   monthlySavings: number;
-  totalSavings: number;
-  totalInvestments: number;
-  investmentProducts: string[];
-}
-
-export interface SectionE {
-  propertyValue: number;
-  vehicleValue: number;
+  cash: number;
+  investments: number;
+  /** Property, vehicles and anything else that could be sold. */
   otherAssets: number;
-}
-
-export interface SectionF {
-  mortgageDebt: number;
-  vehicleDebt: number;
-  creditCardDebt: number;
-  otherDebt: number;
-}
-
-export interface SectionG {
-  healthInsurance: 'BPJS saja' | 'BPJS + Swasta' | 'Swasta saja' | 'Tidak punya' | '';
-  hasLifeInsurance: 'Ya' | 'Tidak' | '';
+  debts: number;
+  healthInsurance: HealthInsurance;
+  hasLifeInsurance: boolean;
   lifeCoverage: number;
-}
-
-export interface FormData {
-  A: SectionA;
-  B: SectionB;
-  C: SectionC;
-  D: SectionD;
-  E: SectionE;
-  F: SectionF;
-  G: SectionG;
 }
 
 export type RatioStatus = 'green' | 'yellow' | 'red';
 
+export const RATIO_KEYS = [
+  'emergencyFund',
+  'assetNetWorthRatio',
+  'insuranceCoverage',
+  'savingRatio',
+  'debtAssetRatio',
+  'debtServiceRatio',
+  'solvencyRatio',
+] as const;
+export type RatioKey = (typeof RATIO_KEYS)[number];
+
 export interface RatioResult {
+  /** Months, a percentage or insurance points. Null when there is nothing to divide by. */
   value: number | null;
-  displayValue: string;
   status: RatioStatus;
   score: number;
 }
 
+export type OverallLevel = 'excellent' | 'good' | 'fair' | 'attention';
+
 export interface HealthCheckResults {
-  emergencyFund: RatioResult;
-  savingRatio: RatioResult;
-  debtServiceRatio: RatioResult;
-  solvencyRatio: RatioResult;
-  assetNetWorthRatio: RatioResult;
-  debtAssetRatio: RatioResult;
-  insuranceCoverage: RatioResult;
+  ratios: Record<RatioKey, RatioResult>;
   overallScore: number;
-  overallLabel: string;
-  overallMessage: string;
+  overallLevel: OverallLevel;
 }
