@@ -646,6 +646,35 @@ export const translations = {
           { company: 'PT Indolab Utama', session: 'Dari Mengatur Gaji ke Resolusi Keuangan 2027' },
         ],
       },
+      flyers: {
+        eyebrow: 'FLYER SESI',
+        title: 'Webinar & Training Keuangan Bersama Kami',
+        subtitle: 'Dari lembaga negara dan perusahaan sampai komunitas, online maupun tatap muka.',
+        enlarge: 'Perbesar flyer',
+        items: [
+          {
+            format: 'Webinar',
+            date: '21 Sep 2026',
+            title: 'Rencanakan Hari Ini, Tenang di Masa Depan',
+            organizer: 'Bank Indonesia',
+            desc: 'Kebutuhan saat ini, investasi, dan persiapan pensiun, lewat simulasi interaktif.',
+          },
+          {
+            format: 'Tatap muka',
+            date: '29 Des 2026',
+            title: 'Kelola Gaji, Hindari Utang, Siap 2027',
+            organizer: 'Clariant',
+            desc: 'Pengelolaan gaji, manajemen utang, dan perencanaan keuangan menuju 2027.',
+          },
+          {
+            format: 'Webinar',
+            date: '21 Des 2026',
+            title: 'Frugal Expert Series #5: Dana Pendidikan',
+            organizer: 'Frugal Parenting Community',
+            desc: 'Sesi live via Zoom tentang menyiapkan dana pendidikan.',
+          },
+        ],
+      },
       testimonials: {
         eyebrow: 'TESTIMONI',
         title: 'Apa Kata Peserta Pelatihan Kami',
@@ -1326,6 +1355,35 @@ export const translations = {
           { company: 'Bank Indonesia', session: 'Financial Planning Workshop & Simulation' },
           { company: 'PT Indolab Utama', session: 'From Managing Your Salary to Your 2027 Financial Resolutions' },
           { company: 'PT Indolab Utama', session: 'From Managing Your Salary to Your 2027 Financial Resolutions' },
+        ],
+      },
+      flyers: {
+        eyebrow: 'SESSION FLYERS',
+        title: 'Financial Webinars & Training With Us',
+        subtitle: 'From public institutions and companies to communities, online and in person.',
+        enlarge: 'Enlarge flyer',
+        items: [
+          {
+            format: 'Webinar',
+            date: '21 Sep 2026',
+            title: 'Plan Today, Feel at Ease Tomorrow',
+            organizer: 'Bank Indonesia',
+            desc: 'Present needs, investing, and preparing for retirement, through interactive simulation.',
+          },
+          {
+            format: 'In person',
+            date: '29 Dec 2026',
+            title: 'Manage Your Salary, Avoid Debt, Be Ready for 2027',
+            organizer: 'Clariant',
+            desc: 'Salary management, debt management, and financial planning toward 2027.',
+          },
+          {
+            format: 'Webinar',
+            date: '21 Dec 2026',
+            title: 'Frugal Expert Series #5: Education Fund',
+            organizer: 'Frugal Parenting Community',
+            desc: 'A live Zoom session on preparing an education fund.',
+          },
         ],
       },
       testimonials: {
