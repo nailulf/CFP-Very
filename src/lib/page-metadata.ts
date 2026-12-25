@@ -15,6 +15,7 @@ export function pageMetadata({
   description,
   locale = 'id_ID',
   image = DEFAULT_SHARE_IMAGE.url,
+  languages,
 }: {
   path: `/${string}`;
   title: string;
@@ -22,11 +23,13 @@ export function pageMetadata({
   locale?: 'id_ID' | 'en_US';
   /** Set this when the route has its own opengraph-image file. */
   image?: string;
+  /** The same page at its own address in each language, listed on every version. */
+  languages?: Record<string, `/${string}`>;
 }): Metadata {
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages },
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
@@ -38,3 +41,9 @@ export function pageMetadata({
     },
   };
 }
+
+export const PRIVACY_LANGUAGES = {
+  id: '/kebijakan-privasi',
+  en: '/privacy-policy',
+  'x-default': '/kebijakan-privasi',
+} as const;

@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/lib/page-metadata';
+import { pageMetadata, PRIVACY_LANGUAGES } from '@/lib/page-metadata';
 
 export const metadata: Metadata = pageMetadata({
   path: '/privacy-policy',
   title: 'Privacy Policy',
   description: 'Privacy Policy for temantumbuh.com — how we collect, use, and protect your information.',
   locale: 'en_US',
+  languages: PRIVACY_LANGUAGES,
 });
 
 export default function PrivacyPolicyPage() {
@@ -16,7 +17,7 @@ export default function PrivacyPolicyPage() {
   const contactEmail = 'adityacleverina@gmail.com';
 
   return (
-    <div className="min-h-screen bg-[#F0F7FA] pt-28 pb-20">
+    <div lang="en" className="min-h-screen bg-[#F0F7FA] pt-28 pb-20">
       <div className="mx-auto max-w-3xl px-5 sm:px-8">
 
         {/* Header */}
