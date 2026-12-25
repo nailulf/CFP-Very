@@ -5,6 +5,11 @@
   --font-serif: var(--font-source-serif);
   --font-mono: var(--font-plex-mono);
 
+  /* Tablets, up to and including 1024px, get the burger menu and their own
+     hero layout; `desktop:` starts just above. In rem so it sorts with the
+     default breakpoints. */
+  --breakpoint-desktop: 64.0625rem;
+
   /* Core palette */
   --color-navy: #153A56;
   --color-primary: #205781;
