@@ -123,8 +123,10 @@ export const HomeHero: React.FC = () => {
             </ul>
           </div>
 
-          {/* Photograph */}
-          <div className="relative self-end">
+          {/* Photograph. On tablets the copy column is much taller than the photo,
+              so it is centred beside the copy (margins mirror the copy's bottom
+              padding); from xl it stands on the band's lower edge. */}
+          <div className="relative self-end md:self-center md:mb-16 lg:mb-24 xl:self-end xl:mb-0">
             <span
               aria-hidden="true"
               className="absolute left-1/2 bottom-0 w-[118%] aspect-square -translate-x-1/2 rounded-full pointer-events-none"
@@ -164,7 +166,7 @@ export const HomeHero: React.FC = () => {
               />
             </div>
 
-            <div className="relative md:absolute md:right-[-8px] md:bottom-10 lg:bottom-[118px] z-[3] -mt-10 md:mt-0 max-w-none md:max-w-[250px] rounded-[18px] bg-white/92 backdrop-blur-[10px] px-[19px] py-[15px] shadow-[0_2px_4px_rgba(21,58,86,0.04),0_18px_44px_rgba(21,58,86,0.09)]">
+            <div className="relative md:absolute md:right-[-8px] md:bottom-10 xl:bottom-[118px] z-[3] -mt-10 md:mt-0 max-w-none md:max-w-[250px] rounded-[18px] bg-white/92 backdrop-blur-[10px] px-[19px] py-[15px] shadow-[0_2px_4px_rgba(21,58,86,0.04),0_18px_44px_rgba(21,58,86,0.09)]">
               <p className="text-[15.5px] font-extrabold tracking-[-0.3px] text-navy">
                 {t.credential.name}
               </p>
