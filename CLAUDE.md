@@ -215,10 +215,10 @@ src/
     # /services and /contact are retired: next.config.ts redirects them
     financial-health-check/
       page.tsx                        # Financial Health Check (/financial-health-check)
-      HealthCheckForm.tsx
-      lib/
-        calculations.ts
-        types.ts
+      HealthCheckForm.tsx             # 4-step form
+      HealthCheckResult.tsx           # Score, 7 ratios, contact form, first steps
+      fields.tsx
+      lib/                            # calculations, schema, strings, types
     konsultasi/
       page.tsx                        # Consultation landing (/konsultasi)
       booking/                        # Booking wizard + payment status page (slim BookingHeader, no footer)
@@ -286,6 +286,7 @@ src/
     lang-context.tsx                  # LanguageProvider + useLang hook
     translations.ts                   # All UI strings keyed by 'id' | 'en'
     google-sheets.ts
+    health-check-store.ts             # Google Sheets tab "Health Check Results"
     invoice-auth.ts
     invoice-payments.ts
     invoice-store.ts
@@ -369,45 +370,30 @@ in the 2026-09-19 redesign and their links now point at `/#testimoni` and
 
 ## Financial Health Check Feature
 
-**Route**: `/financial-health-check` · **Spec**: `Financial Health Check Spec.docx`
-
-### Design nodes
-| Node ID | Screen |
-|---------|--------|
-| `klbxe` | Form / Wizard page |
-| `O1rpD6` | Results / Verdict page |
+**Route**: `/financial-health-check` · **Original spec**: `docs/Financial Health Check Spec.docx` (the form is now shorter: 13 questions, same formulas)
 
 ### Architecture
-- All calculations are **client-side** (`src/app/financial-health-check/lib/calculations.ts`)
-- Types live in `src/app/financial-health-check/lib/types.ts`
-- No login or backend required — anonymous tool
-- Single client component (`HealthCheckForm.tsx`) manages all 7 steps + results via React state
+- Calculations are **client-side** (`lib/calculations.ts`), so the score and all 7 ratios show without login or contact
+- `HealthCheckForm.tsx` holds the 4 steps, `HealthCheckResult.tsx` the result, `fields.tsx` the inputs
+- `lib/strings.ts` holds this feature's own bilingual strings, Indonesian first
+- `lib/schema.ts` (zod) is shared by the contact form and `/api/health-check-lead`
+- The API recalculates the result and saves it with `src/lib/health-check-store.ts` to the Sheet tab "Health Check Results"
+
+### Data rules
+- **Nothing leaves the browser until the visitor sends the contact form and ticks the consent box.** Never send answers or scores to analytics
+- Show "saved" only after the API confirms it
+- Write visitor input to the Sheet with `RAW`, and keep it out of logs
+- If the stored data changes, update both privacy pages and the consent text
 
 ### Form design rules
-- **2-column field grids** use `sm:items-start gap-5` so labels are always top-aligned. Use a single flat grid per step — CSS auto-placement puts odd last fields at half-width naturally:
-  ```tsx
-  const G2 = 'grid grid-cols-1 sm:grid-cols-2 sm:items-start gap-5';
-  ```
-- **Hint slot is ALWAYS rendered** in every input primitive (`CurrencyInput`, `SelectInput`, `NumberInput`). Use `min-h-[14px]` so the slot occupies the same space whether or not hint text is present. **Never** conditionally render the hint `<p>` — doing so causes sibling columns to misalign when one field has a hint and the other doesn't:
-  ```tsx
-  // CORRECT — always rendered, invisible when no hint
-  <p className={`text-[11px] leading-none min-h-[14px] ${hint ? 'text-[#9BAFC0]' : 'invisible'}`}>{hint}</p>
-
-  // WRONG — conditional render breaks alignment
-  {hint && <p className="text-[11px] text-[#9BAFC0]">{hint}</p>}
-  ```
-- Input styling: `h-[48px]` · `bg-[#F5F8FC]` · `border-[#CBDCEA]` · `rounded-[10px]` · amber focus ring
-- Label: `text-[13px] font-semibold text-[#3A5A70]`
-- Hint: `text-[11px] text-[#9BAFC0]`
-- CTA button: amber `#D97706` rounded-full with amber glow shadow
+- One column, max 600px; choices are pill radios (`ChoiceField`), amounts use `MoneyField`
+- Input: `h-12` · `bg-[#F5F8FC]` · `border-[#CBDCEA]` · `rounded-[10px]` · amber focus ring · 16px text
+- Hints go between label and input, in `text-muted`
 
 ### Results design rules
 - Score hero: dark navy gradient (`#153A56 → #1E5070`), amber score number (80–112px), horizontal progress bar
-- Ratio cards: horizontal split — content area (flex-1) + colored value panel (108px wide, 120px tall)
-- Status colors for ratio cards use `STATUS_THEME` map (green/yellow/red) — never invent new colors
-- 6 ratios displayed in 2 rows × 3 columns (`sm:grid-cols-3`)
-
-<!-- BEGIN:nextjs-agent-rules -->
+- Ratios are rows in one white card, weakest first, each with value, target, gap and a status pill
+- Status colors use the success/warning/error tokens; "fair" text is `#7A6000` for contrast
 
 # This is NOT the Next.js you know
 

@@ -21,6 +21,8 @@ export async function PUT(request: Request) {
   }
   const value = mergePricing(parsed.data as never);
   await savePackagePricing(value, session.email);
-  revalidatePath('/konsultasi'); // its structured data lists these prices
+  // Both pages show these prices.
+  revalidatePath('/konsultasi');
+  revalidatePath('/financial-health-check');
   return NextResponse.json({ success: true, pricing: value });
 }

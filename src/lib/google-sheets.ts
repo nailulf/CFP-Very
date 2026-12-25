@@ -8,10 +8,12 @@ type CellValue = string | number | boolean;
 export async function appendSheetRow(
   spreadsheetId: string,
   range: string,
-  row: CellValue[]
+  row: CellValue[],
+  // RAW stores text exactly as typed, so it can never run as a formula.
+  valueInputOption: 'USER_ENTERED' | 'RAW' = 'USER_ENTERED'
 ): Promise<void> {
   const token = await getGoogleAccessToken();
-  const url = `${SHEETS_API}/${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
+  const url = `${SHEETS_API}/${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=${valueInputOption}&insertDataOption=INSERT_ROWS`;
   const res = await fetch(url, {
     method: 'POST',
     headers: {
