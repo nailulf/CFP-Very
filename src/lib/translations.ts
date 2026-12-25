@@ -2,6 +2,17 @@ export type Lang = 'id' | 'en';
 
 export const translations = {
   id: {
+    notFound: {
+      overline: 'Kesalahan 404',
+      title: 'Halaman tidak ditemukan',
+      body: 'Alamatnya mungkin salah ketik, atau halamannya sudah dipindah. Yuk, lanjut dari sini.',
+      home: 'Kembali ke Beranda',
+      links: [
+        { label: 'Pelatihan Karyawan', href: '/korporat' },
+        { label: 'Konsultasi Keuangan', href: '/konsultasi' },
+        { label: 'Blog', href: '/blog' },
+      ],
+    },
     navbar: {
       servicesMenu: {
         label: 'Layanan',
@@ -676,6 +687,17 @@ export const translations = {
   },
 
   en: {
+    notFound: {
+      overline: 'Error 404',
+      title: 'Page not found',
+      body: 'The address may have a typo, or the page has moved. Let’s pick up from here.',
+      home: 'Back to Home',
+      links: [
+        { label: 'Employee Training', href: '/korporat' },
+        { label: 'Financial Consultation', href: '/konsultasi' },
+        { label: 'Blog', href: '/blog' },
+      ],
+    },
     navbar: {
       servicesMenu: {
         label: 'Services',

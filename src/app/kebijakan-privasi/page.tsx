@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/lib/page-metadata';
+import { pageMetadata, PRIVACY_LANGUAGES } from '@/lib/page-metadata';
 
 export const metadata: Metadata = pageMetadata({
   path: '/kebijakan-privasi',
   title: 'Kebijakan Privasi',
   description: 'Kebijakan Privasi temantumbuh.com — bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.',
+  languages: PRIVACY_LANGUAGES,
 });
 
 export default function KebijakanPrivasiPage() {

@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function KorporatPage() {
   return (
-    <main>
+    <>
       <JsonLd data={corporateTrainingStructuredData} />
       <KorporatHero />
       <MengapaFinancialWellness />
@@ -33,6 +33,6 @@ export default function KorporatPage() {
       <KorporatTestimonials />
       <KorporatFAQ />
       <KorporatFinalCTA />
-    </main>
+    </>
   );
 }

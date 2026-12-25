@@ -16,10 +16,10 @@ export default async function PackagesPage() {
   const packages = KONSULTASI_PACKAGES.map((p) => ({ id: p.id, service: p.service }));
 
   return (
-    <main className="bg-[#F0F7FA] min-h-screen px-6 py-16">
+    <div className="bg-[#F0F7FA] min-h-screen px-6 py-16">
       <div className="max-w-3xl mx-auto">
         <PackagesForm packages={packages} initialPricing={pricing} />
       </div>
-    </main>
+    </div>
   );
 }

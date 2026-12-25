@@ -21,7 +21,7 @@ export default async function AdminHome() {
   if (!session) redirect('/admin/login?next=/admin');
 
   return (
-    <main className="bg-[#F0F7FA] min-h-screen px-6 py-16">
+    <div className="bg-[#F0F7FA] min-h-screen px-6 py-16">
       <div className="max-w-5xl mx-auto">
         <h1 className="text-3xl font-extrabold text-[#1A1918]">Admin Dashboard</h1>
         <p className="text-[#666666] mt-1 mb-10">Masuk sebagai {session.email}</p>
@@ -39,6 +39,6 @@ export default async function AdminHome() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

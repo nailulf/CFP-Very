@@ -65,11 +65,7 @@ export const metadata: Metadata = {
   other: {
     "google-adsense-account": "ca-pub-6515526325251643",
   },
-  icons: {
-    icon: [{ url: '/icon_1.png?v=2', type: 'image/png', sizes: '192x192' }],
-    shortcut: [{ url: '/icon_1.png?v=2', type: 'image/png' }],
-    apple: [{ url: '/icon_1.png?v=2', type: 'image/png', sizes: '180x180' }],
-  },
+  // Icons come from favicon.ico, icon1.png and apple-icon.png in this folder.
 };
 
 export default function RootLayout({

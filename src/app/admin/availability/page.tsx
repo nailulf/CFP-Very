@@ -13,10 +13,10 @@ export default async function AvailabilityPage() {
 
   const availability = await getAvailabilityConfig();
   return (
-    <main className="bg-[#F0F7FA] min-h-screen px-6 py-16">
+    <div className="bg-[#F0F7FA] min-h-screen px-6 py-16">
       <div className="max-w-3xl mx-auto">
         <AvailabilityForm initial={availability} />
       </div>
-    </main>
+    </div>
   );
 }

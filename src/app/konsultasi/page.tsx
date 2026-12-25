@@ -25,13 +25,13 @@ export const metadata: Metadata = pageMetadata({
 export default async function KonsultasiPage() {
   const pricing = await getPublishedPackagePricing();
   return (
-    <main>
+    <>
       <JsonLd data={consultationStructuredData(description, pricing)} />
       <KonsultasiHero />
       <BagaimanaKamiMembantu />
       <LayananKonsultasi />
       <AlurKonsultasi />
       <KonsultasiFAQ />
-    </main>
+    </>
   );
 }
