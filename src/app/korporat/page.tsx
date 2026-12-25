@@ -9,7 +9,7 @@ import { KorporatGallery } from '@/components/sections/korporat/KorporatGallery'
 import { KorporatFlyers } from '@/components/sections/korporat/KorporatFlyers';
 import { KorporatTestimonials } from '@/components/sections/korporat/KorporatTestimonials';
 import { KorporatFAQ } from '@/components/sections/korporat/KorporatFAQ';
-import { KorporatFinalCTA } from '@/components/sections/korporat/KorporatFinalCTA';
+import { KorporatInquiry } from '@/components/sections/korporat/KorporatInquiry';
 import { JsonLd } from '@/components/JsonLd';
 import { pageMetadata } from '@/lib/page-metadata';
 import { corporateTrainingStructuredData } from '@/lib/structured-data';
@@ -34,7 +34,7 @@ export default function KorporatPage() {
       <KorporatFlyers />
       <KorporatTestimonials />
       <KorporatFAQ />
-      <KorporatFinalCTA />
+      <KorporatInquiry />
     </>
   );
 }

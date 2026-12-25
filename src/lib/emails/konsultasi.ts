@@ -53,7 +53,7 @@ function absoluteOrNull(url: string): string | null {
   return /^https?:\/\//.test(url) ? url : null;
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
