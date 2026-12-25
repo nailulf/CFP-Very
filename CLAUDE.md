@@ -212,8 +212,7 @@ src/
       page.tsx                        # Blog index (/blog)
       BlogListClient.tsx
       [slug]/page.tsx                 # Blog post (/blog/[slug])
-    contact/page.tsx                  # Contact page (/contact)
-    services/page.tsx                 # Services page (/services)
+    # /services and /contact are retired: next.config.ts redirects them
     financial-health-check/
       page.tsx                        # Financial Health Check (/financial-health-check)
       HealthCheckForm.tsx

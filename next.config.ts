@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
       { source: '/generate-invoice', destination: '/admin/invoice', permanent: true },
       { source: '/generate-invoice/login', destination: '/admin/login', permanent: true },
       { source: '/generate-invoice/:path*', destination: '/admin/invoice/:path*', permanent: true },
+      // Retired pages. /contact is temporary until a real contact page exists.
+      { source: '/services', destination: '/konsultasi', permanent: true },
+      { source: '/contact', destination: '/korporat', permanent: false },
     ];
   },
 }
