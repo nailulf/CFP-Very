@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, Download } from 'lucide-react';
 import { useLang } from '@/lib/lang-context';
 import { TextField } from './fields';
 import { computeHealthCheckResults, firstSteps, ratiosByNeed } from './lib/calculations';
-import { contactSchema } from './lib/schema';
-import { STRINGS, ratioNote, ratioValue, stepText } from './lib/strings';
+import { contactSchema, type LeadResponse } from './lib/schema';
+import { STRINGS, fullRupiah, ratioNote, ratioValue, stepText } from './lib/strings';
 import type { Answers, HealthCheckResults, RatioStatus } from './lib/types';
 
 const card = 'rounded-2xl border border-light-blue bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] sm:p-7';
@@ -82,7 +82,9 @@ function Ratios({ answers, results }: { answers: Answers; results: HealthCheckRe
   );
 }
 
-function ContactForm({ answers, onSaved }: { answers: Answers; onSaved: () => void }) {
+type Saved = LeadResponse & { email: string };
+
+function ContactForm({ answers, onSaved }: { answers: Answers; onSaved: (saved: Saved) => void }) {
   const { lang } = useLang();
   const t = STRINGS[lang];
   const [contact, setContact] = useState({ name: '', email: '', phone: '' });
@@ -115,7 +117,7 @@ function ContactForm({ answers, onSaved }: { answers: Answers; onSaved: () => vo
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contact, consent, lang, answers, website }),
       });
-      if (response.ok) return onSaved();
+      if (response.ok) return onSaved({ ...((await response.json()) as LeadResponse), email: contact.email.trim() });
       setStatus(response.status === 429 ? 'limited' : 'failed');
     } catch {
       setStatus('failed');
@@ -185,10 +187,22 @@ function ContactForm({ answers, onSaved }: { answers: Answers; onSaved: () => vo
   );
 }
 
-function Plan({ answers, results }: { answers: Answers; results: HealthCheckResults }) {
+function savePdf(base64: string, filename: string) {
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  // Some phones read the file only after the click has returned.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+function Plan({ answers, results, saved }: { answers: Answers; results: HealthCheckResults; saved: Saved }) {
   const { lang } = useLang();
   const t = STRINGS[lang];
   const steps = firstSteps(answers, results).map((step) => stepText(step, answers, lang));
+  const { pdf, emailed, email } = saved;
   const topRef = useRef<HTMLDivElement>(null);
   // The steps replace a taller form, so bring their start into view.
   useEffect(() => topRef.current?.scrollIntoView({ block: 'start' }), []);
@@ -197,9 +211,21 @@ function Plan({ answers, results }: { answers: Answers; results: HealthCheckResu
     <>
       <div ref={topRef} role="status" className="flex scroll-mt-24 gap-3 rounded-2xl bg-success-bg p-4">
         <Check size={24} aria-hidden="true" className="shrink-0 text-success" />
-        <div>
+        <div className="flex min-w-0 flex-col items-start gap-1">
           <p className="text-[15px] font-bold text-success">{t.saved.title}</p>
-          {steps.length > 0 && <p className="text-[14px] text-dark">{t.saved.body}</p>}
+          <p className="text-[14px] text-dark [overflow-wrap:anywhere]">
+            {!pdf ? t.saved.noReport : emailed ? t.saved.emailed(email) : t.saved.notEmailed}
+          </p>
+          {pdf && (
+            <button
+              type="button"
+              onClick={() => savePdf(pdf, t.report.filename)}
+              className="mt-2 flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-[14px] font-semibold text-white transition-colors hover:bg-navy"
+            >
+              <Download size={18} aria-hidden="true" />
+              {t.saved.download}
+            </button>
+          )}
         </div>
       </div>
       <section className={card}>
@@ -246,7 +272,7 @@ export function HealthCheckResult({
 }) {
   const { lang } = useLang();
   const t = STRINGS[lang];
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<Saved | null>(null);
   const results = computeHealthCheckResults(answers);
 
   return (
@@ -256,14 +282,14 @@ export function HealthCheckResult({
         <Ratios answers={answers} results={results} />
         <div className="flex flex-col gap-5">
           {saved
-            ? <Plan answers={answers} results={results} />
-            : <ContactForm answers={answers} onSaved={() => setSaved(true)} />}
+            ? <Plan answers={answers} results={results} saved={saved} />
+            : <ContactForm answers={answers} onSaved={setSaved} />}
 
           <section className="flex flex-col gap-3 rounded-2xl bg-navy p-5 text-white sm:p-7">
             <h2 className="text-[18px] font-semibold leading-snug">{t.consult.title}</h2>
             <p className="text-[14px] leading-relaxed text-light-blue">
               {t.consult.body}
-              {startingPrice !== null && ` ${t.consult.from(`Rp${startingPrice.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US')}`)}`}
+              {startingPrice !== null && ` ${t.consult.from(fullRupiah(startingPrice, lang))}`}
             </p>
             <Link
               href="/konsultasi/booking"

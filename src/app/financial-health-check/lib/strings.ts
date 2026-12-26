@@ -24,6 +24,9 @@ export function rupiah(value: number, lang: Lang): string {
   return unit ? `${sign}Rp${text(amount / unit[0])} ${unit[1]}` : `${sign}Rp${text(amount)}`;
 }
 
+/** "Rp500.000", for prices. */
+export const fullRupiah = (value: number, lang: Lang) => `Rp${value.toLocaleString(UNITS[lang].locale)}`;
+
 const decimal = (value: number, lang: Lang) =>
   value.toLocaleString(UNITS[lang].locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -68,7 +71,12 @@ interface Strings {
     consent: string; privacy: string; privacyHref: string; submit: string; sending: string;
     limited: string; failed: string;
   };
-  saved: { title: string; body: string };
+  saved: { title: string; emailed: (email: string) => string; notEmailed: string; noReport: string; download: string };
+  report: {
+    title: string; filename: string; for: (name: string) => string; page: (n: number, total: number) => string;
+    columns: [string, string, string, string]; about: Record<RatioKey, string>;
+  };
+  email: { subject: string; tagline: string; heading: string; intro: string; reply: string; footer: string };
   plan: { title: string; body: string; allGood: string; disclaimer: string };
   consult: { title: string; body: string; from: (price: string) => string; cta: string };
 }
@@ -148,20 +156,50 @@ export const STRINGS: Record<Lang, Strings> = {
     },
     contact: {
       title: 'Mau tahu mulai dari mana?',
-      body: 'Isi kontakmu, lalu lihat langkah pertama yang cocok dengan hasilmu.',
-      bullets: ['Sampai 3 langkah pertama, lengkap dengan nominalnya', 'Dihitung dari angka yang kamu isi'],
+      body: 'Isi kontakmu. Langkah pertama dan laporan PDF-mu langsung muncul di sini.',
+      bullets: ['Sampai 3 langkah pertama, lengkap dengan nominalnya', 'Laporan PDF dengan skor dan 7 rasiomu, dikirim ke emailmu'],
       name: 'Nama',
       email: 'Email',
       phone: 'WhatsApp',
-      consent: 'Saya setuju Teman Tumbuh menyimpan kontak dan semua jawaban saya, termasuk angka keuangan, serta menghubungi saya tentang hasil ini.',
+      consent: 'Saya setuju Teman Tumbuh menyimpan kontak dan semua jawaban saya, termasuk angka keuangan, mengirim laporannya ke email saya, serta menghubungi saya tentang hasil ini.',
       privacy: 'Kebijakan privasi',
       privacyHref: '/kebijakan-privasi',
-      submit: 'Lihat langkahku',
-      sending: 'Menyimpan…',
+      submit: 'Kirim rencanaku',
+      sending: 'Menyiapkan laporanmu…',
       limited: 'Terlalu banyak permintaan hari ini. Coba lagi besok, ya.',
       failed: 'Datamu belum tersimpan. Periksa koneksimu, lalu coba lagi.',
     },
-    saved: { title: 'Datamu sudah tersimpan', body: 'Ini langkah pertama yang bisa kamu mulai.' },
+    saved: {
+      title: 'Rencanamu siap',
+      emailed: (email) => `Laporan PDF sudah dikirim ke ${email}. Belum masuk? Cek folder spam.`,
+      notEmailed: 'Emailnya belum terkirim. Unduh laporanmu di sini, ya.',
+      noReport: 'Datamu sudah tersimpan, tapi laporan PDF belum bisa dibuat. Langkah pertamamu ada di bawah.',
+      download: 'Unduh PDF',
+    },
+    report: {
+      title: 'Laporan kesehatan keuangan',
+      filename: 'laporan-kesehatan-keuangan.pdf',
+      for: (name) => `Untuk ${name}`,
+      page: (n, total) => `Halaman ${n} dari ${total}`,
+      columns: ['Rasio', 'Hasilmu', 'Target', 'Status'],
+      about: {
+        emergencyFund: 'Berapa bulan kamu bisa bertahan tanpa penghasilan',
+        assetNetWorthRatio: 'Porsi investasi dari kekayaan bersih',
+        insuranceCoverage: 'Asuransi kesehatan dan jiwa',
+        savingRatio: 'Porsi penghasilan yang ditabung dan diinvestasikan',
+        debtAssetRatio: 'Total utang dari seluruh aset',
+        debtServiceRatio: 'Porsi penghasilan untuk membayar cicilan',
+        solvencyRatio: 'Aset yang benar-benar milikmu setelah dikurangi utang',
+      },
+    },
+    email: {
+      subject: 'Laporan kesehatan keuanganmu',
+      tagline: 'Cek Kesehatan Keuangan',
+      heading: 'Laporanmu sudah siap',
+      intro: 'Terima kasih sudah mengecek kesehatan keuanganmu. Laporan PDF terlampir di email ini: skor, 7 rasio, dan langkah pertama yang bisa kamu mulai.',
+      reply: 'Ada yang ingin ditanyakan? Balas saja email ini.',
+      footer: 'Kamu menerima email ini karena alamat ini diisi di Cek Kesehatan Keuangan temantumbuh.com. Kalau bukan kamu yang mengisinya, abaikan saja.',
+    },
     plan: {
       title: 'Langkah pertamamu',
       body: 'Dihitung dari angka yang kamu isi.',
@@ -249,20 +287,50 @@ export const STRINGS: Record<Lang, Strings> = {
     },
     contact: {
       title: 'Want to know where to start?',
-      body: 'Leave your contact, then see the first steps that match your result.',
-      bullets: ['Up to 3 first steps, with the amounts', 'Worked out from the numbers you entered'],
+      body: 'Leave your contact. Your first steps and PDF report show up right here.',
+      bullets: ['Up to 3 first steps, with the amounts', 'A PDF report with your score and 7 ratios, sent to your email'],
       name: 'Name',
       email: 'Email',
       phone: 'WhatsApp',
-      consent: 'I agree that Teman Tumbuh stores my contact and all my answers, including my financial figures, and contacts me about this result.',
+      consent: 'I agree that Teman Tumbuh stores my contact and all my answers, including my financial figures, emails me the report, and contacts me about this result.',
       privacy: 'Privacy policy',
       privacyHref: '/privacy-policy',
-      submit: 'See my steps',
-      sending: 'Saving…',
+      submit: 'Send my plan',
+      sending: 'Preparing your report…',
       limited: 'Too many requests today. Please try again tomorrow.',
       failed: 'Your details were not saved. Check your connection and try again.',
     },
-    saved: { title: 'Your details are saved', body: 'Here are the first steps you can take.' },
+    saved: {
+      title: 'Your plan is ready',
+      emailed: (email) => `We sent the PDF report to ${email}. Not there? Check your spam folder.`,
+      notEmailed: 'The email was not sent. Download your report here instead.',
+      noReport: 'Your details are saved, but the PDF report could not be made. Your first steps are below.',
+      download: 'Download PDF',
+    },
+    report: {
+      title: 'Financial health report',
+      filename: 'financial-health-report.pdf',
+      for: (name) => `For ${name}`,
+      page: (n, total) => `Page ${n} of ${total}`,
+      columns: ['Ratio', 'Your result', 'Target', 'Status'],
+      about: {
+        emergencyFund: 'How many months you could last without income',
+        assetNetWorthRatio: 'Share of your net worth that is invested',
+        insuranceCoverage: 'Health and life insurance',
+        savingRatio: 'Share of your income you save and invest',
+        debtAssetRatio: 'Total debt compared with everything you own',
+        debtServiceRatio: 'Share of your income that goes to loan payments',
+        solvencyRatio: 'What is truly yours after taking off debt',
+      },
+    },
+    email: {
+      subject: 'Your financial health report',
+      tagline: 'Financial Health Check',
+      heading: 'Your report is ready',
+      intro: 'Thank you for checking your financial health. Your PDF report is attached: your score, 7 ratios and the first steps you can take.',
+      reply: 'Any questions? Just reply to this email.',
+      footer: 'You received this email because this address was entered in the Financial Health Check on temantumbuh.com. If that was not you, please ignore it.',
+    },
     plan: {
       title: 'Your first steps',
       body: 'Worked out from the numbers you entered.',

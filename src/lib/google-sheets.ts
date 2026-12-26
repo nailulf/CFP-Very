@@ -11,7 +11,7 @@ export async function appendSheetRow(
   row: CellValue[],
   // RAW stores text exactly as typed, so it can never run as a formula.
   valueInputOption: 'USER_ENTERED' | 'RAW' = 'USER_ENTERED'
-): Promise<void> {
+): Promise<string> {
   const token = await getGoogleAccessToken();
   const url = `${SHEETS_API}/${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=${valueInputOption}&insertDataOption=INSERT_ROWS`;
   const res = await fetch(url, {
@@ -27,6 +27,9 @@ export async function appendSheetRow(
       `Google Sheets append failed (${res.status}): ${await res.text()}`
     );
   }
+  // Where the row landed, such as "'Tab name'!A5:D5". The row is stored either way.
+  const data = (await res.json().catch(() => ({}))) as { updates?: { updatedRange?: string } };
+  return data.updates?.updatedRange ?? '';
 }
 
 export async function getSheetRowCount(

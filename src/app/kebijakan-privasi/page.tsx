@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function KebijakanPrivasiPage() {
-  const lastUpdated = '25 Desember 2026';
+  const lastUpdated = '26 Desember 2026';
   const siteName = 'Teman Tumbuh';
   const siteUrl = 'https://temantumbuh.com';
   const contactEmail = 'adityacleverina@gmail.com';
@@ -46,7 +46,7 @@ export default function KebijakanPrivasiPage() {
             <p className="text-[15px] text-[#1A1918] leading-[1.7]">Kami dapat mengumpulkan jenis informasi berikut:</p>
             <ul className="list-disc pl-6 space-y-2 text-[15px] text-[#1A1918] leading-[1.7]">
               <li><strong>Informasi yang Anda berikan secara sukarela</strong> — seperti nama dan alamat email saat mengisi formulir kontak, berlangganan newsletter, atau meminta konsultasi.</li>
-              <li><strong>Jawaban Cek Kesehatan Keuangan</strong> — status pernikahan, jumlah tanggungan, pekerjaan, penghasilan, pengeluaran, tabungan, aset, utang, dan asuransi, beserta hasilnya. Data ini hanya kami simpan jika Anda mengisi kontak dan menyetujuinya. Kami memakainya untuk menampilkan langkah yang sesuai dan menghubungi Anda tentang hasilnya.</li>
+              <li><strong>Jawaban Cek Kesehatan Keuangan</strong> — status pernikahan, jumlah tanggungan, pekerjaan, penghasilan, pengeluaran, tabungan, aset, utang, dan asuransi, beserta hasilnya. Data ini hanya kami simpan jika Anda mengisi kontak dan menyetujuinya. Kami memakainya untuk menampilkan langkah yang sesuai, mengirim laporan PDF ke email Anda, dan menghubungi Anda tentang hasilnya. Laporan dikirim lewat Gmail, jadi salinannya juga tersimpan di folder terkirim akun email kami.</li>
               <li><strong>Data penggunaan</strong> — seperti alamat IP, jenis browser, halaman yang dikunjungi, waktu yang dihabiskan di halaman, dan URL perujuk, yang dikumpulkan secara otomatis saat Anda mengunjungi situs kami.</li>
               <li><strong>Cookie dan data pelacakan</strong> — file data kecil yang ditempatkan di perangkat Anda oleh situs kami dan layanan pihak ketiga (lihat Bagian 4).</li>
             </ul>

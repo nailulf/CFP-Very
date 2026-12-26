@@ -288,6 +288,7 @@ src/
     translations.ts                   # All UI strings keyed by 'id' | 'en'
     google-sheets.ts
     health-check-store.ts             # Google Sheets tab "Health Check Results"
+    health-check-report.tsx           # PDF report sent to the visitor
     invoice-auth.ts
     invoice-payments.ts
     invoice-store.ts
@@ -379,11 +380,13 @@ in the 2026-09-19 redesign and their links now point at `/#testimoni` and
 - `lib/strings.ts` holds this feature's own bilingual strings, Indonesian first
 - `lib/schema.ts` (zod) is shared by the contact form and `/api/health-check-lead`
 - The API recalculates the result and saves it with `src/lib/health-check-store.ts` to the Sheet tab "Health Check Results"
+- After saving, it renders the PDF report (`src/lib/health-check-report.tsx`), emails it (`src/lib/emails/health-check.ts`) and returns it for the download button. A failure there never fails the save
 
 ### Data rules
 - **Nothing leaves the browser until the visitor sends the contact form and ticks the consent box.** Never send answers or scores to analytics
 - Show "saved" only after the API confirms it
 - Write visitor input to the Sheet with `RAW`, and keep it out of logs
+- The form is public and emails any address: keep visitor text out of the email, and keep the daily email limits in the store
 - If the stored data changes, update both privacy pages and the consent text
 
 ### Form design rules

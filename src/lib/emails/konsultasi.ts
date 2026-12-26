@@ -119,7 +119,7 @@ function detailTableText(rows: Row[]): string {
   return rows.map((r) => `${r.label}: ${r.value}`).join('\n');
 }
 
-function buttonHtml(href: string, label: string): string {
+export function buttonHtml(href: string, label: string): string {
   return `
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0;">
       <tr>
@@ -133,10 +133,12 @@ function buttonHtml(href: string, label: string): string {
 }
 
 /**
- * Shell shared by both emails: navy header, white card on the page background.
+ * Shell shared by the customer emails: navy header, white card on the page background.
  * All CSS is inline — email clients strip <style> blocks.
  */
-function layout(opts: {
+export function layout(opts: {
+  /** Small line under the brand name. */
+  tagline?: string;
   heading: string;
   intro: string;
   bodyHtml: string;
@@ -148,7 +150,7 @@ function layout(opts: {
     <tr>
       <td style="background:${NAVY};border-radius:16px 16px 0 0;padding:28px 32px;">
         <div style="color:#ffffff;font-size:20px;font-weight:700;letter-spacing:-0.5px;">Teman Tumbuh</div>
-        <div style="color:#8AD6C1;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-top:6px;">Konsultasi Keuangan</div>
+        <div style="color:#8AD6C1;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-top:6px;">${escapeHtml(opts.tagline ?? 'Konsultasi Keuangan')}</div>
       </td>
     </tr>
     <tr>

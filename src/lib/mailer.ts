@@ -19,6 +19,7 @@ export type MailInput = {
   text: string;
   /** Where replies go, when not to the sending account. */
   replyTo?: string;
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
 };
 
 const FROM_NAME = process.env.MAIL_FROM_NAME || 'Teman Tumbuh';
@@ -41,6 +42,10 @@ function transporter(): Transporter {
       user: process.env.GMAIL_USER,
       pass: process.env.GMAIL_APP_PASSWORD,
     },
+    // The defaults wait for minutes, while a visitor is watching a button.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
   });
   return cached;
 }
@@ -61,10 +66,13 @@ export async function sendMail(input: MailInput): Promise<boolean> {
       subject: input.subject,
       text: input.text,
       html: input.html,
+      attachments: input.attachments,
     });
     return true;
   } catch (error) {
-    console.error(`sendMail failed for "${input.subject}":`, error);
+    // Codes only: the full error can hold the recipient's address.
+    const { code, responseCode, command } = error as { code?: string; responseCode?: number; command?: string };
+    console.error(`sendMail failed for "${input.subject}":`, { code, responseCode, command });
     return false;
   }
 }
