@@ -11,7 +11,7 @@ export type BookingAvailability = {
   startHour: number;
   /** Window end hour, 24h (20 = 20:00). Slots are generated so the session ends by this hour. */
   endHour: number;
-  /** Session length in minutes (initial meeting is 60). */
+  /** Session length in minutes (initial meeting is 90). */
   slotMinutes: number;
   /** Earliest bookable day, as an offset in days from today (2 = not before H+2). */
   leadTimeDays: number;
@@ -27,7 +27,7 @@ export const BOOKING_AVAILABILITY: BookingAvailability = {
   weekdays: [ 1, 3, 4, 5, 6],
   startHour: 9,
   endHour: 15,
-  slotMinutes: 60,
+  slotMinutes: 90,
   leadTimeDays: 2,
   horizonDays: 30,
   blackoutDates: [],

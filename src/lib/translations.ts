@@ -406,7 +406,7 @@ export const translations = {
         subtitle:
           'Biar kamu tahu apa yang akan kita jalani bareng — dari awal sampai kamu menerima rekomendasi. Santai, terarah, satu langkah dalam satu waktu.',
         items: [
-          { week: 'Minggu 1', title: 'Initial Meeting (60 menit)', desc: 'Kita mulai dengan ngobrol soal gambaran kondisi keuanganmu, tujuan yang ingin dicapai, dan area yang bisa dioptimalkan.' },
+          { week: 'Minggu 1', title: 'Initial Meeting (90 menit)', desc: 'Kita mulai dengan ngobrol soal gambaran kondisi keuanganmu, tujuan yang ingin dicapai, dan area yang bisa dioptimalkan.' },
           { week: 'Minggu 2', title: 'Penyampaian Data Keuangan', desc: 'Kamu melengkapi data keuangan yang dibutuhkan (via email), sebagai bahan analisis kami secara menyeluruh.' },
           { week: 'Minggu 3', title: 'Recommendation Meeting', desc: 'Setelah analisis selesai, kita bertemu lagi membahas rekomendasi yang kami susun khusus untukmu.' },
         ],
@@ -1171,7 +1171,7 @@ export const translations = {
         subtitle:
           'So you know what we’ll go through together — from the start until you receive your recommendations. Relaxed, focused, one step at a time.',
         items: [
-          { week: 'Week 1', title: 'Initial Meeting (60 minutes)', desc: 'We start by talking through an overview of your financial situation, the goals you want to reach, and the areas that can be optimized.' },
+          { week: 'Week 1', title: 'Initial Meeting (90 minutes)', desc: 'We start by talking through an overview of your financial situation, the goals you want to reach, and the areas that can be optimized.' },
           { week: 'Week 2', title: 'Submitting Financial Data', desc: 'You provide the financial data we need (via email) as material for our thorough analysis.' },
           { week: 'Week 3', title: 'Recommendation Meeting', desc: 'Once the analysis is complete, we meet again to go over the recommendations we’ve prepared specifically for you.' },
         ],
