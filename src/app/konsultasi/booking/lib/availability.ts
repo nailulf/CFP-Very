@@ -122,6 +122,10 @@ export function slotKey(date: string, time: string): string {
 /**
  * From the config-generated slots for one date, drop any that are already
  * booked or overlap a calendar busy interval. Pure — no I/O.
+ *
+ * Bookings are stored by start time only, so each is assumed to last
+ * slotMinutes. Comparing intervals rather than start times keeps bookings made
+ * under a previous session length (off the current grid) from being overlapped.
  */
 export function filterFreeSlots(
   slots: string[],
@@ -130,11 +134,16 @@ export function filterFreeSlots(
   bookedSet: Set<string>,
   busy: BusyInterval[],
 ): string[] {
-  const busyMs = busy.map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }));
+  const taken = busy.map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }));
+  for (const key of bookedSet) {
+    const [bookedDate, bookedTime] = key.split(' ');
+    if (bookedDate !== date) continue;
+    const { startMs, endMs } = slotIntervalUTC(bookedDate, bookedTime, slotMinutes);
+    taken.push({ start: startMs, end: endMs });
+  }
   return slots.filter((time) => {
-    if (bookedSet.has(slotKey(date, time))) return false;
     const { startMs, endMs } = slotIntervalUTC(date, time, slotMinutes);
     // Half-open overlap: touching boundaries do not conflict.
-    return !busyMs.some((b) => startMs < b.end && endMs > b.start);
+    return !taken.some((b) => startMs < b.end && endMs > b.start);
   });
 }

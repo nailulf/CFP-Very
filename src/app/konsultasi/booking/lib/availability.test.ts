@@ -67,6 +67,11 @@ describe('getSlotsForDate', () => {
     expect(getSlotsForDate({ ...base, enabled: false }, '2026-06-12')).toEqual([]);
   });
 
+  it('fits four 90-min sessions between 13:00 and 20:00', () => {
+    const config = { ...base, startHour: 13, slotMinutes: 90 };
+    expect(getSlotsForDate(config, '2026-06-18')).toEqual(['13:00', '14:30', '16:00', '17:30']);
+  });
+
   it('generates 60-min slots so the session ends by endHour', () => {
     // 09:00..19:00 (last session 19:00-20:00) = 11 slots
     const slots = getSlotsForDate(base, '2026-06-12');
@@ -143,6 +148,13 @@ describe('filterFreeSlots', () => {
   it('removes already-booked slots', () => {
     const booked = new Set(['2026-06-18 10:00']);
     expect(filterFreeSlots(slots, '2026-06-18', 60, booked, [])).toEqual(['09:00', '11:00', '12:00']);
+  });
+
+  it('removes slots overlapping a booking made under a shorter session length', () => {
+    // 14:00 was booked when sessions were 60 minutes; the grid is now 90.
+    const grid = ['13:00', '14:30', '16:00', '17:30'];
+    const booked = new Set(['2026-06-18 14:00', '2026-06-19 17:30']);
+    expect(filterFreeSlots(grid, '2026-06-18', 90, booked, [])).toEqual(['16:00', '17:30']);
   });
 
   it('removes slots overlapping a calendar busy interval', () => {

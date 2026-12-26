@@ -7,10 +7,13 @@ vi.mock('./google-auth', () => ({ getGoogleAccessToken: async () => 'token' }));
 import { getFreeSlotsByDate, isSlotAvailable } from './konsultasi-availability';
 import { BOOKING_AVAILABILITY } from './booking-availability';
 
+// Pinned to an hourly grid so these tests don't depend on the default length.
+const CONFIG = { ...BOOKING_AVAILABILITY, slotMinutes: 60 };
+
 const CAL = 'cal@example.com';
 const TODAY = new Date('2026-06-15T10:00:00+07:00');
 const DATE = '2026-06-19'; // a Friday, inside the booking window
-const check = () => isSlotAvailable(BOOKING_AVAILABILITY, DATE, '10:00', TODAY);
+const check = () => isSlotAvailable(CONFIG, DATE, '10:00', TODAY);
 
 function calendarReplies(body: unknown, status = 200) {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
@@ -82,7 +85,7 @@ describe('isSlotAvailable', () => {
 
 it('getFreeSlotsByDate still renders slots during a calendar outage', async () => {
   calendarReplies({}, 500);
-  const slots = await getFreeSlotsByDate(BOOKING_AVAILABILITY, [DATE]);
+  const slots = await getFreeSlotsByDate(CONFIG, [DATE]);
   expect(slots[DATE]).toContain('10:00');
 });
 
@@ -97,7 +100,7 @@ it('getFreeSlotsByDate hides busy times across a year-long window', async () => 
     return new Response(JSON.stringify({ calendars: { [CAL]: { busy } } }));
   }));
 
-  const slots = await getFreeSlotsByDate(BOOKING_AVAILABILITY, [DATE, '2027-05-07', '2027-06-11']);
+  const slots = await getFreeSlotsByDate(CONFIG, [DATE, '2027-05-07', '2027-06-11']);
 
   expect(slots['2027-05-07']).toEqual(['09:00', '12:00', '13:00', '14:00']);
   expect(slots['2027-06-11']).toContain('10:00');
