@@ -38,3 +38,9 @@ export const leadSchema = z.object({
 
 export type Contact = z.infer<typeof contactSchema>;
 export type Lead = z.infer<typeof leadSchema>;
+
+/** What the visitor gets back once the lead is saved. */
+export interface LeadResponse {
+  /** Whether the PDF report went out. It is only ever sent by email. */
+  emailed: boolean;
+}

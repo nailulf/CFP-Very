@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
       './src/assets/fonts/carlito/*.ttf',
       './public/images/quotation-logo.png',
     ],
+    // The same for the Financial Health Check report.
+    '/api/health-check-lead': [
+      './src/assets/fonts/plus-jakarta-sans/*.ttf',
+      './src/app/icon1.png',
+    ],
   },
   async redirects() {
     return [

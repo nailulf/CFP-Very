@@ -1,5 +1,5 @@
 import 'server-only';
-import { appendSheetRow, ensureSheetTab, readSheetValues } from './google-sheets';
+import { appendSheetRow, ensureSheetTab, readSheetValues, updateSheetRange } from './google-sheets';
 import type { Lead } from '@/app/financial-health-check/lib/schema';
 import type { HealthCheckResults } from '@/app/financial-health-check/lib/types';
 
@@ -18,12 +18,21 @@ export const HEALTH_CHECK_HEADERS = [
   'Kekayaan bersih (%)', 'Status kekayaan bersih',
   'Investasi/kekayaan bersih (%)', 'Status investasi',
   'Utang/aset (%)', 'Status utang/aset',
-  'Proteksi (0-4)', 'Status proteksi',
+  'Proteksi (0-4)', 'Status proteksi', 'Email laporan',
 ] as const;
 
 /** Per WIB day. Real visitors stay far below these; they stop a bot from flooding the Sheet. */
 export const DAILY_LIMIT = 300;
 export const DAILY_LIMIT_PER_EMAIL = 5;
+/**
+ * Report emails stop earlier than saving does. They share the Gmail allowance with
+ * booking confirmations; visitors past the limit still see the full result.
+ */
+export const DAILY_EMAIL_LIMIT = 80;
+export const DAILY_EMAIL_LIMIT_PER_EMAIL = 3;
+
+const EMAIL_COLUMN = 'AK';
+const LAST_HEADER = HEALTH_CHECK_HEADERS[HEALTH_CHECK_HEADERS.length - 1];
 
 const LABELS = {
   single: 'Lajang', married: 'Menikah', divorced: 'Cerai',
@@ -48,7 +57,9 @@ function spreadsheetId(): string {
   return id;
 }
 
-export type SaveResult = 'saved' | 'limited';
+export type SaveResult =
+  | { status: 'limited' }
+  | { status: 'saved'; /** Sheet row, or null if unknown. */ row: number | null; mayEmail: boolean };
 
 /** Save one lead. Throws when the Sheet cannot be reached, so the visitor can try again. */
 export async function saveHealthCheckLead(
@@ -58,19 +69,26 @@ export async function saveHealthCheckLead(
 ): Promise<SaveResult> {
   const id = spreadsheetId();
   await ensureSheetTab(id, TAB);
-  const existing = await readSheetValues(id, `${TAB}!A:B`);
+  // Row 1 on its own: tabs made before the email column was added lack its header.
+  const [existing, [headers = []] = []] = await Promise.all([
+    readSheetValues(id, `${TAB}!A:B`),
+    readSheetValues(id, `${TAB}!1:1`),
+  ]);
   const time = wibTimestamp(now);
 
-  const today = existing.filter(([at]) => at?.startsWith(time.slice(0, 10)));
-  const sameEmail = today.filter(([, email]) => email === lead.contact.email);
-  if (today.length >= DAILY_LIMIT || sameEmail.length >= DAILY_LIMIT_PER_EMAIL) return 'limited';
+  const countToday = (rows: string[][]) => {
+    const today = rows.filter(([at]) => at?.startsWith(time.slice(0, 10)));
+    return { all: today.length, email: today.filter(([, email]) => email === lead.contact.email).length };
+  };
+  const before = countToday(existing);
+  if (before.all >= DAILY_LIMIT || before.email >= DAILY_LIMIT_PER_EMAIL) return { status: 'limited' };
 
-  const range = `${TAB}!A:AJ`;
+  const range = `${TAB}!A:${EMAIL_COLUMN}`;
   if (existing.length === 0) await appendSheetRow(id, range, [...HEALTH_CHECK_HEADERS], 'RAW');
 
   const { contact, answers: a } = lead;
   const { ratios } = results;
-  await appendSheetRow(
+  const written = await appendSheetRow(
     id,
     range,
     [
@@ -84,8 +102,36 @@ export async function saveHealthCheckLead(
         'emergencyFund', 'savingRatio', 'debtServiceRatio', 'solvencyRatio',
         'assetNetWorthRatio', 'debtAssetRatio', 'insuranceCoverage',
       ] as const).flatMap((key) => [round(ratios[key].value), LABELS[ratios[key].status]]),
+      'Belum terkirim',
     ],
     'RAW',
   );
-  return 'saved';
+
+  const row = Number(/!\$?[A-Z]+\$?(\d+)/.exec(written)?.[1]) || null;
+  return { status: 'saved', row, mayEmail: await mayEmail() };
+
+  /** The lead is stored by now, so nothing here may make the save look failed. */
+  async function mayEmail(): Promise<boolean> {
+    try {
+      if (headers[0] === HEALTH_CHECK_HEADERS[0] && headers.length < HEALTH_CHECK_HEADERS.length) {
+        await updateSheetRange(id, `${TAB}!${EMAIL_COLUMN}1`, [[LAST_HEADER]]);
+      }
+      // Count again, up to this row: requests that arrive together all saw the same earlier count.
+      const rows = await readSheetValues(id, `${TAB}!A:B`);
+      const after = countToday(row ? rows.slice(0, row) : rows);
+      return after.all <= DAILY_EMAIL_LIMIT && after.email <= DAILY_EMAIL_LIMIT_PER_EMAIL;
+    } catch {
+      console.error('Health check email limits could not be checked; the report is not emailed.');
+      return false;
+    }
+  }
+}
+
+/** Note in the Sheet that the report went out. Best effort. */
+export async function markReportEmailed(row: number): Promise<void> {
+  try {
+    await updateSheetRange(spreadsheetId(), `${TAB}!${EMAIL_COLUMN}${row}`, [['Terkirim']]);
+  } catch {
+    console.error('Health check report was emailed, but the Sheet was not updated.');
+  }
 }

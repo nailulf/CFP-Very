@@ -2,6 +2,7 @@ import 'server-only';
 import { unstable_cache } from 'next/cache';
 import { readSheetValues, updateSheetRange, appendSheetRow, ensureSheetTab } from './google-sheets';
 import {
+  resolveAmount,
   DEFAULT_PRICING,
   mergePricing,
   mergeAvailability,
@@ -111,6 +112,12 @@ export async function getPublishedPackagePricing(): Promise<PackagePricing | nul
     console.error('[settings] package prices unavailable for structured data', error);
     return null;
   }
+}
+
+/** The lowest package price, or null when prices can't be read. */
+export async function getStartingPrice(): Promise<number | null> {
+  const pricing = await getPublishedPackagePricing();
+  return pricing && Math.min(...Object.values(pricing).map(resolveAmount));
 }
 
 export async function getAvailabilityConfig(): Promise<BookingAvailability> {
