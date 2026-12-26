@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/financial-health-check',
   title: 'Cek Kesehatan Keuangan Gratis',
   description:
-    'Jawab 13 pertanyaan singkat dan langsung lihat skor serta 7 rasio kesehatan keuanganmu. Gratis, tanpa daftar.',
+    'Jawab 13 pertanyaan singkat untuk melihat skor, 7 rasio kesehatan keuangan, dan langkah pertama yang cocok buatmu. Gratis.',
 });
 
 export default async function HealthCheckPage() {

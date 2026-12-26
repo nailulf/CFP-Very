@@ -215,8 +215,9 @@ src/
     # /services and /contact are retired: next.config.ts redirects them
     financial-health-check/
       page.tsx                        # Financial Health Check (/financial-health-check)
-      HealthCheckForm.tsx             # 4-step form
-      HealthCheckResult.tsx           # Score, 7 ratios, contact form, first steps
+      HealthCheckForm.tsx             # 4 question steps
+      ContactStep.tsx                 # 5th step: contact + consent, opens the result
+      HealthCheckResult.tsx           # Score, 7 ratios, first steps
       fields.tsx
       lib/                            # calculations, schema, strings, types
     konsultasi/
@@ -375,12 +376,12 @@ in the 2026-09-19 redesign and their links now point at `/#testimoni` and
 **Route**: `/financial-health-check` · **Original spec**: `docs/Financial Health Check Spec.docx` (the form is now shorter: 13 questions, same formulas)
 
 ### Architecture
-- Calculations are **client-side** (`lib/calculations.ts`), so the score and all 7 ratios show without login or contact
-- `HealthCheckForm.tsx` holds the 4 steps, `HealthCheckResult.tsx` the result, `fields.tsx` the inputs
+- Calculations are **client-side** (`lib/calculations.ts`), but the result opens only after the contact step. If saving fails, the visitor can still open it without the email report
+- `HealthCheckForm.tsx` holds the 4 question steps, `ContactStep.tsx` the 5th step, `HealthCheckResult.tsx` the result, `fields.tsx` the inputs
 - `lib/strings.ts` holds this feature's own bilingual strings, Indonesian first
 - `lib/schema.ts` (zod) is shared by the contact form and `/api/health-check-lead`
 - The API recalculates the result and saves it with `src/lib/health-check-store.ts` to the Sheet tab "Health Check Results"
-- After saving, it renders the PDF report (`src/lib/health-check-report.tsx`), emails it (`src/lib/emails/health-check.ts`) and returns it for the download button. A failure there never fails the save
+- After saving, it renders the PDF report (`src/lib/health-check-report.tsx`), and emails it (`src/lib/emails/health-check.ts`). The PDF is sent by email only, never offered on the page. A failure there never fails the save
 
 ### Data rules
 - **Nothing leaves the browser until the visitor sends the contact form and ticks the consent box.** Never send answers or scores to analytics

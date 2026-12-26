@@ -26,7 +26,7 @@ export const DAILY_LIMIT = 300;
 export const DAILY_LIMIT_PER_EMAIL = 5;
 /**
  * Report emails stop earlier than saving does. They share the Gmail allowance with
- * booking confirmations; visitors past the limit still get the download.
+ * booking confirmations; visitors past the limit still see the full result.
  */
 export const DAILY_EMAIL_LIMIT = 80;
 export const DAILY_EMAIL_LIMIT_PER_EMAIL = 3;

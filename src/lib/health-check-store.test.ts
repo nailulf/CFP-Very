@@ -136,17 +136,15 @@ describe('saveHealthCheckLead', () => {
 });
 
 describe('POST /api/health-check-lead', () => {
-  it('saves the lead, emails the report and returns it', async () => {
+  it('saves the lead and sends the report by email only', async () => {
     const response = await post(lead);
     expect(response.status).toBe(200);
-    const body = await response.json();
-    expect(body.emailed).toBe(true);
-    expect(Buffer.from(body.pdf, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
+    expect(await response.json()).toEqual({ emailed: true });
 
     const mail = sendMail.mock.calls[0][0];
     expect(mail.to).toBe('rina@example.com');
     expect(mail.attachments[0]).toMatchObject({ filename: 'laporan-kesehatan-keuangan.pdf', contentType: 'application/pdf' });
-    expect(mail.attachments[0].content.toString('base64')).toBe(body.pdf);
+    expect(mail.attachments[0].content.subarray(0, 5).toString()).toBe('%PDF-');
     expect(updateSheetRange.mock.calls).toEqual([['main', 'Health Check Results!AK2', [['Terkirim']]]]);
   });
 
@@ -156,20 +154,20 @@ describe('POST /api/health-check-lead', () => {
     expect(subject + text + html).not.toMatch(/hadiah|example\.net/);
   });
 
-  it('still returns the report when the email fails', async () => {
+  it('keeps the lead when the email fails', async () => {
     sendMail.mockResolvedValue(false);
     const body = await (await post(lead)).json();
-    expect(body).toMatchObject({ emailed: false, pdf: expect.any(String) });
+    expect(body).toEqual({ emailed: false });
     expect(updateSheetRange).not.toHaveBeenCalled();
   });
 
-  it('does not email past the limit, but returns the report', async () => {
+  it('does not email past the limit', async () => {
     vi.useFakeTimers({ now, toFake: ['Date'] });
     fill(...past(DAILY_EMAIL_LIMIT, 'other@example.com'));
     const body = await (await post(lead)).json();
     vi.useRealTimers();
     expect(sendMail).not.toHaveBeenCalled();
-    expect(body).toMatchObject({ emailed: false, pdf: expect.any(String) });
+    expect(body).toEqual({ emailed: false });
   });
 
   it('keeps the lead when the report cannot be made', async () => {
@@ -177,7 +175,7 @@ describe('POST /api/health-check-lead', () => {
     vi.spyOn(report, 'renderHealthCheckReport').mockRejectedValue(new Error('no font'));
     const response = await post(lead);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ emailed: false, pdf: null });
+    expect(await response.json()).toEqual({ emailed: false });
     expect(sendMail).not.toHaveBeenCalled();
   });
 

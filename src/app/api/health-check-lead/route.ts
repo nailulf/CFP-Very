@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { computeHealthCheckResults } from '@/app/financial-health-check/lib/calculations';
-import { leadSchema, type LeadResponse } from '@/app/financial-health-check/lib/schema';
+import { leadSchema, type Lead, type LeadResponse } from '@/app/financial-health-check/lib/schema';
 import { STRINGS } from '@/app/financial-health-check/lib/strings';
+import type { HealthCheckResults } from '@/app/financial-health-check/lib/types';
 import { healthCheckReportEmail } from '@/lib/emails/health-check';
 import { renderHealthCheckReport } from '@/lib/health-check-report';
 import { markReportEmailed, saveHealthCheckLead, type SaveResult } from '@/lib/health-check-store';
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   const parsed = leadSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ code: 'invalid' }, { status: 400 });
   // Answer a bot as if it worked, so it has nothing to adapt to.
-  if (parsed.data.website) return NextResponse.json({ emailed: false, pdf: null } satisfies LeadResponse);
+  if (parsed.data.website) return NextResponse.json({ emailed: false } satisfies LeadResponse);
 
   const lead = parsed.data;
   const results = computeHealthCheckResults(lead.answers);
@@ -37,20 +38,22 @@ export async function POST(request: Request) {
   }
   if (saved.status === 'limited') return NextResponse.json({ code: 'limited' }, { status: 429 });
 
-  // The lead is safe now. A problem with the report or the email must not look like a failed save.
-  let pdf: Buffer;
+  const emailed = saved.mayEmail && await emailReport(lead, results);
+  if (emailed && saved.row) await markReportEmailed(saved.row);
+  return NextResponse.json({ emailed } satisfies LeadResponse);
+}
+
+/** The lead is saved by now, so a problem here must not look like a failed save. */
+async function emailReport(lead: Lead, results: HealthCheckResults): Promise<boolean> {
   try {
-    pdf = await renderHealthCheckReport({ lead, results, startingPrice: await getStartingPrice() });
+    const content = await renderHealthCheckReport({ lead, results, startingPrice: await getStartingPrice() });
+    return await sendMail({
+      to: lead.contact.email,
+      ...healthCheckReportEmail(lead.lang),
+      attachments: [{ filename: STRINGS[lead.lang].report.filename, content, contentType: 'application/pdf' }],
+    });
   } catch (error) {
     console.error('Health check report was not made:', error instanceof Error ? error.message : 'unknown error');
-    return NextResponse.json({ emailed: false, pdf: null } satisfies LeadResponse);
+    return false;
   }
-
-  const emailed = saved.mayEmail && await sendMail({
-    to: lead.contact.email,
-    ...healthCheckReportEmail(lead.lang),
-    attachments: [{ filename: STRINGS[lead.lang].report.filename, content: pdf, contentType: 'application/pdf' }],
-  });
-  if (emailed && saved.row) await markReportEmailed(saved.row);
-  return NextResponse.json({ emailed, pdf: pdf.toString('base64') } satisfies LeadResponse);
 }

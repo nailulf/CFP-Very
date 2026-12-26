@@ -41,7 +41,6 @@ export type Lead = z.infer<typeof leadSchema>;
 
 /** What the visitor gets back once the lead is saved. */
 export interface LeadResponse {
+  /** Whether the PDF report went out. It is only ever sent by email. */
   emailed: boolean;
-  /** The report as base64, or null if it could not be made. */
-  pdf: string | null;
 }
